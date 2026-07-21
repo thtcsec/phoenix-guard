@@ -44,9 +44,10 @@ wandb/
 experiments/**/checkpoints/
 experiments/**/logs/
 
-# Data (large files — download via scripts)
+# Data (large files — never commit)
 data/raw/
 data/processed/
+AI_Driven_Challenge_EN_Test.csv
 *.csv
 *.parquet
 *.jsonl

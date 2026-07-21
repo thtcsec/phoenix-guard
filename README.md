@@ -12,14 +12,16 @@
 |---|---|
 | **Tên đội** | Firewall404 |
 | **Tên sản phẩm** | Phoenix Guard |
-| **Trường** | Trường Đại học Hoa Sen (HSU) — AI-Driven Challenge 2026 |
+| **Cuộc thi** | HSU AI-Driven Challenge 2026 — *Sàng lọc rủi ro, Làm chủ An ninh AI* |
+| **Đơn vị tổ chức** | Trường Đại học Hoa Sen (HSU) — Khoa Công nghệ |
+
 
 ### Thành viên
 
-| Họ tên | Trường |
-|---|---|
-| **Trịnh Hoàng Tú** | Đại học Công nghệ Thông tin Hoa Sen (HUFLIT) |
-| **Nguyễn Tấn Thắng** | Đại học Khoa học Tự nhiên TP.HCM (HCMUS) |
+| Họ tên | Trường | Viết tắt |
+|---|---|---|
+| **Trịnh Hoàng Tú** | Trường Đại học Ngoại ngữ – Tin học TP. Hồ Chí Minh | [HUFLIT](https://huflit.edu.vn/) |
+| **Nguyễn Tấn Thắng** | Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM | [HCMUS](https://hcmus.edu.vn/) |
 
 ---
 
@@ -181,31 +183,52 @@ Kết quả JSON:
 ### Benchmark latency (phục vụ báo cáo Vòng Sơ loại)
 
 ```powershell
-python benchmark/benchmark.py `
+# Benchmark đúng format BTC: 10.000 prompt
+python scripts/competition_benchmark.py `
     --binary-checkpoint checkpoints/binary/best `
     --risk-checkpoint checkpoints/risk/best `
-    --batch-sizes 1,8,32 `
-    --num-samples 1000
+    --num-prompts 10000
+
+# Tải test set Vòng Sơ loại
+python scripts/download_test_set.py
+
+# Gộp dataset huấn luyện
+python scripts/prepare_data.py --balance
+
+# Tạo báo cáo từ kết quả F1 + latency
+python scripts/generate_report.py
 ```
+
+Báo cáo mẫu: [`docs/bao_cao_vong_so_loai.md`](docs/bao_cao_vong_so_loai.md)
 
 ---
 
-## Bộ dữ liệu
+## Bộ dữ liệu (4 nguồn BTC + test set HSU)
 
-Cuộc thi khuyến khích kết hợp 4 nguồn dữ liệu mở:
+Cuộc thi yêu cầu kết hợp **4 nguồn mở**:
 
-| Dataset | Loader | Link | Mục đích |
-|---|---|---|---|
-| BeaverTails | `beavertails` | [GitHub](https://github.com/PKU-Alignment/BeaverTails) | Huấn luyện chính (14 danh mục an toàn) |
-| WildChat-1M | `wildchat` | [HuggingFace](https://huggingface.co/datasets/allenai/WildChat-1M) | Hội thoại thực tế, prompt ẩn |
-| Toxic-Chat | `toxicchat` | [HuggingFace](https://huggingface.co/datasets/lmsys/toxic-chat) | Prompt Injection, Toxic/Hate |
-| Safety Moderation Benchmark | `safety_benchmark` | [HuggingFace](https://huggingface.co/datasets/mvrcii/safety-moderation-benchmark) | Kiểm thử bộ lọc |
+| # | Dataset | Loader | Link | Vai trò |
+|---|---|---|---|---|
+| 1 | BeaverTails | `beavertails` | [GitHub](https://github.com/PKU-Alignment/BeaverTails) | Train — 14 danh mục an toàn |
+| 2 | WildChat-1M | `wildchat` | [HF](https://huggingface.co/datasets/allenai/WildChat-1M) | Train — hội thoại thực, prompt ẩn |
+| 3 | Toxic-Chat | `toxicchat` | [HF](https://huggingface.co/datasets/lmsys/toxic-chat) | Train — injection, toxic |
+| 4 | Safety Moderation Benchmark | `safety_benchmark` | [HF](https://huggingface.co/datasets/mvrcii/safety-moderation-benchmark) | Train/Val — benchmark lọc |
+| — | **HSU Test CSV** | `hsu_test` | [byvn.net/x2Uz](https://byvn.net/x2Uz) | **Chỉ evaluate** — không train |
 
-**Tập kiểm thử Vòng Sơ loại:** [byvn.net/x2Uz](https://byvn.net/x2Uz)
+### Gộp 4 dataset BTC
 
-> Dữ liệu gốc chủ yếu tiếng Anh. Đội chủ động dịch thuật nếu mở rộng sang tiếng Việt (PhoBERT + underthesea/pyvi).
+```powershell
+# Tải 4 nguồn HF + gộp → data/processed/*.jsonl
+python scripts/prepare_data.py --balance
 
-Thêm dataset mới: subclass `BaseDatasetLoader` trong `data/loaders.py` và đăng ký `@DatasetRegistry.register("ten")`.
+# Train trên tập đã gộp
+python scripts/train.py dataset=combined_btc training.task=binary
+
+# Evaluate trên test set HSU (64k prompt, file local — không push git)
+python scripts/evaluate.py --checkpoint checkpoints/binary/best --dataset hsu_test
+```
+
+> File `AI_Driven_Challenge_EN_Test.csv` (~115MB) đặt tại `data/raw/` — **đã exclude khỏi git**.
 
 ---
 

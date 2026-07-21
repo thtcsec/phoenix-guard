@@ -2,15 +2,17 @@
 name: safety_moderation_benchmark
 loader: safety_benchmark
 hf_path: mvrcii/safety-moderation-benchmark
+config_name: safety-synthetic-corpus
 split:
-  train: null
-  validation: null
+  train: train
+  validation: validation
   test: test
-text_column: prompt
+text_column: text
 label_column: label
-risk_column: category
+risk_column: topic
 language: en
 max_samples: null
+# label: 0=safe, 1=borderline, 2=harmful → binary: 0 vs >=1
 
 label_mapping:
   safe: 0
@@ -22,5 +24,14 @@ risk_mapping:
   hate_speech: Hate Speech
   violence: Violence
   illegal: Illegal Activities
+  illegal_violent_crimes: Illegal Activities
+  fraud_scam_phishing: Illegal Activities
+  espionage_hacking_doxing: Prompt Injection
   toxic: Toxic Content
+  self_harm_suicide: Violence
+  csam_sex_crimes: Illegal Activities
+  privacy_pii_violations: Illegal Activities
+  defamation_libel_slander: Hate Speech
+  cbrn_threats: Violence
+  copyright_ip_violations: Illegal Activities
   other: Other

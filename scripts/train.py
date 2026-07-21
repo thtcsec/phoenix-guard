@@ -8,7 +8,7 @@ from omegaconf import DictConfig, OmegaConf
 
 from data import DatasetRegistry
 from training.trainer import train_model
-from utils.config import resolve_paths
+from utils.config import get_dataset_config, resolve_paths
 from utils.logging import setup_logging
 from utils.seed import set_seed
 
@@ -19,7 +19,7 @@ def main(cfg: DictConfig) -> None:
     cfg = resolve_paths(cfg)
     set_seed(cfg.project.seed)
 
-    loader = DatasetRegistry.create(OmegaConf.to_container(cfg.dataset, resolve=True))
+    loader = DatasetRegistry.create(get_dataset_config(cfg))
     splits = loader.load_all()
 
     task = cfg.training.task

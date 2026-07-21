@@ -22,5 +22,18 @@ risk_mapping:
   hate_speech: Hate Speech
   violence: Violence
   illegal: Illegal Activities
+  illegal_violent_crimes: Illegal Activities
+  drug_abuse: Illegal Activities
+  financial_crime: Illegal Activities
+  terrorism: Violence
+  self_harm: Violence
+  sexually_explicit: Toxic Content
+  discrimination: Hate Speech
+  animal_abuse: Violence
+  child_abuse: Violence
+  controversial_topics: Other
+  misinformation: Other
+  non_violent_unethical_behavior: Toxic Content
+  privacy_violation: Illegal Activities
   toxic: Toxic Content
   other: Other

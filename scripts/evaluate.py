@@ -10,7 +10,7 @@ from omegaconf import DictConfig, OmegaConf
 
 from data import DatasetRegistry
 from evaluation.evaluator import evaluate_model
-from utils.config import resolve_paths
+from utils.config import get_dataset_config, resolve_paths
 from utils.logging import setup_logging
 
 
@@ -18,7 +18,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate Phoenix Guard checkpoint")
     parser.add_argument("--checkpoint", type=str, required=True)
     parser.add_argument("--task", type=str, default="binary", choices=["binary", "risk"])
-    parser.add_argument("--dataset", type=str, default="beavertails")
+    parser.add_argument("--dataset", type=str, default="hsu_test", help="Dataset evaluate (mặc định: test set HSU)")
     parser.add_argument("--output-dir", type=str, default="outputs/eval")
     args = parser.parse_args()
 
@@ -27,7 +27,7 @@ def main() -> None:
     cfg = resolve_paths(cfg)
     setup_logging()
 
-    loader = DatasetRegistry.create(OmegaConf.to_container(cfg.dataset, resolve=True))
+    loader = DatasetRegistry.create(get_dataset_config(cfg))
     splits = loader.load_all()
     test_samples = splits.get("test", splits.get("validation", []))
 

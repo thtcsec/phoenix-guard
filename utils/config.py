@@ -40,3 +40,12 @@ def resolve_paths(cfg: DictConfig) -> DictConfig:
 def config_to_dict(cfg: DictConfig) -> dict[str, Any]:
     """Convert OmegaConf to plain dict."""
     return OmegaConf.to_container(cfg, resolve=True)  # type: ignore[return-value]
+
+
+def get_dataset_config(cfg: DictConfig) -> dict[str, Any]:
+    """Resolve dataset config with project paths for loaders."""
+    merged = OmegaConf.merge(
+        {"paths": cfg.paths, "project_root": cfg.paths.root},
+        cfg.dataset,
+    )
+    return OmegaConf.to_container(merged, resolve=True)  # type: ignore[return-value]

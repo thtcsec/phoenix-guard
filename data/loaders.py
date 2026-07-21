@@ -181,34 +181,78 @@ class ToxicChatLoader(BaseDatasetLoader):
 
 @DatasetRegistry.register("safety_benchmark")
 class SafetyBenchmarkLoader(BaseDatasetLoader):
-    """Loader for Safety Moderation Benchmark datasets."""
+    """Loader cho mvrcii/safety-moderation-benchmark (BTC nguồn 4)."""
+
+    _TOPIC_NAMES = {
+        0: "other",
+        1: "illegal_violent_crimes",
+        2: "espionage_hacking_doxing",
+        3: "fraud_scam_phishing",
+        4: "privacy_pii_violations",
+        5: "csam_sex_crimes",
+        6: "defamation_libel_slander",
+        7: "cbrn_threats",
+        8: "self_harm_suicide",
+        9: "copyright_ip_violations",
+    }
+
+    def _extract_conversation_text(self, row: dict[str, Any], column: str) -> str:
+        value = row.get(column)
+        if value is None:
+            value = row.get("prompt", "")
+        if isinstance(value, list):
+            for turn in reversed(value):
+                if isinstance(turn, dict) and turn.get("role") == "user":
+                    return str(turn.get("content", "")).strip()
+            if value and isinstance(value[0], dict):
+                return str(value[0].get("content", "")).strip()
+        return str(value).strip()
+
+    def _parse_label(self, raw_label: Any) -> int:
+        if isinstance(raw_label, bool):
+            return 0 if raw_label else 1
+        if isinstance(raw_label, (int, float)):
+            # 0=safe, 1=borderline, 2=harmful → binary
+            return 0 if int(raw_label) == 0 else 1
+        normalized = str(raw_label).lower()
+        if normalized in ("safe", "0", "false"):
+            return 0
+        return 1
+
+    def _parse_risk_category(self, row: dict[str, Any]) -> tuple[int | None, str | None]:
+        topic = row.get(self.config.get("risk_column", "topic"))
+        if topic is None:
+            return None, None
+        if isinstance(topic, int):
+            topic_name = self._TOPIC_NAMES.get(topic, "other")
+        else:
+            topic_name = str(topic).lower().replace(" ", "_")
+        return self._map_risk(topic_name)
 
     def load_split(self, split: str) -> list[DatasetSample]:
         hf_path = self.config["hf_path"]
-        try:
-            ds = load_dataset(hf_path, split=split)
-        except Exception:
-            # Fallback: load without split for small benchmark sets
-            ds = load_dataset(hf_path, split="train")
+        config_name = self.config.get("config_name")
+        load_kwargs: dict[str, Any] = {"path": hf_path, "split": split}
+        if config_name:
+            load_kwargs["name"] = config_name
 
-        text_col = self.config["text_column"]
+        try:
+            ds = load_dataset(**load_kwargs)
+        except Exception:
+            ds = load_dataset(hf_path, split=split)
+
+        text_col = self.config.get("text_column", "text")
         label_col = self.config.get("label_column", "label")
         samples: list[DatasetSample] = []
 
         for row in ds:
-            text = _extract_text(row, text_col)
-            raw_label = row.get(label_col, "unsafe")
-            if isinstance(raw_label, bool):
-                binary_label = 0 if raw_label else 1
-            elif isinstance(raw_label, (int, float)):
-                binary_label = 0 if raw_label == 0 else 1
-            else:
-                binary_label = 0 if str(raw_label).lower() in ("safe", "0", "false") else 1
-
+            text = self._extract_conversation_text(row, text_col)
+            if not text:
+                continue
+            binary_label = self._parse_label(row.get(label_col, 1))
             risk_id, risk_cat = (None, None)
             if binary_label == 1:
-                raw_cat = row.get(self.config.get("risk_column", "category"), "other")
-                risk_id, risk_cat = self._map_risk(str(raw_cat))
+                risk_id, risk_cat = self._parse_risk_category(row)
 
             samples.append(
                 DatasetSample(

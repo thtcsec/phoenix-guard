@@ -5,6 +5,7 @@ from data.base import BaseDatasetLoader, DatasetRegistry
 # Register concrete loaders (requires HuggingFace `datasets` at runtime).
 try:
     import data.loaders  # noqa: F401
+    import data.local_loaders  # noqa: F401
 except ImportError:
     pass
 

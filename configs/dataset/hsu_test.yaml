@@ -1,0 +1,13 @@
+# @package dataset
+name: hsu_test
+loader: hsu_test
+csv_path: ${paths.raw_data_dir}/AI_Driven_Challenge_EN_Test.csv
+text_column: prompt
+label_column: label
+source_column: source
+language: en
+max_samples: null
+
+label_mapping:
+  safe: 0
+  unsafe: 1
