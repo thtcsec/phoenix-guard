@@ -1,0 +1,9 @@
+# Experiment tracking directory
+# Store experiment notes, configs, and results here.
+#
+# Example structure:
+# experiments/
+#   2026-07-21_phobert_beavertails/
+#     config.yaml
+#     metrics.json
+#     notes.md

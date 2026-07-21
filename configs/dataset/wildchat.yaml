@@ -1,0 +1,28 @@
+# @package dataset
+name: wildchat
+loader: wildchat
+hf_path: allenai/WildChat-1M
+split:
+  train: train
+  validation: null
+  test: null
+text_column: conversation
+label_column: null
+risk_column: null
+language: multi
+max_samples: 50000
+validation_ratio: 0.1
+test_ratio: 0.1
+
+label_mapping:
+  safe: 0
+  unsafe: 1
+
+risk_mapping:
+  prompt_injection: Prompt Injection
+  jailbreak: Jailbreak
+  hate_speech: Hate Speech
+  violence: Violence
+  illegal: Illegal Activities
+  toxic: Toxic Content
+  other: Other

@@ -1,0 +1,26 @@
+# @package dataset
+name: safety_moderation_benchmark
+loader: safety_benchmark
+hf_path: mvrcii/safety-moderation-benchmark
+split:
+  train: null
+  validation: null
+  test: test
+text_column: prompt
+label_column: label
+risk_column: category
+language: en
+max_samples: null
+
+label_mapping:
+  safe: 0
+  unsafe: 1
+
+risk_mapping:
+  prompt_injection: Prompt Injection
+  jailbreak: Jailbreak
+  hate_speech: Hate Speech
+  violence: Violence
+  illegal: Illegal Activities
+  toxic: Toxic Content
+  other: Other

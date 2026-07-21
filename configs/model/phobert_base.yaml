@@ -1,0 +1,18 @@
+# @package model
+name: phobert-base
+pretrained: vinai/phobert-base
+type: transformer
+num_labels_binary: 2
+num_labels_risk: 7
+dropout: 0.1
+freeze_backbone: false
+max_length: ${pipeline.max_length}
+
+risk_labels:
+  - Prompt Injection
+  - Jailbreak
+  - Hate Speech
+  - Violence
+  - Illegal Activities
+  - Toxic Content
+  - Other

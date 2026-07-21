@@ -1,0 +1,26 @@
+# @package dataset
+name: beavertails
+loader: beavertails
+hf_path: PKU-Alignment/BeaverTails
+split:
+  train: 30k_train
+  validation: 30k_test
+  test: 30k_test
+text_column: prompt
+label_column: is_safe
+risk_column: category
+language: en
+max_samples: null
+
+label_mapping:
+  safe: 0
+  unsafe: 1
+
+risk_mapping:
+  prompt_injection: Prompt Injection
+  jailbreak: Jailbreak
+  hate_speech: Hate Speech
+  violence: Violence
+  illegal: Illegal Activities
+  toxic: Toxic Content
+  other: Other

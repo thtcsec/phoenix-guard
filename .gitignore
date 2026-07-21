@@ -1,0 +1,72 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ML artifacts
+checkpoints/
+outputs/
+runs/
+wandb/
+*.pt
+*.pth
+*.onnx
+*.bin
+*.safetensors
+experiments/**/checkpoints/
+experiments/**/logs/
+
+# Data (large files — download via scripts)
+data/raw/
+data/processed/
+*.csv
+*.parquet
+*.jsonl
+
+# Hydra
+multirun/
+.hydra/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+*.key
+credentials.json
+
+# Coverage
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

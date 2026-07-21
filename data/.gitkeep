@@ -1,0 +1,5 @@
+# Raw and processed dataset storage
+# Download datasets via HuggingFace datasets library — not committed to git.
+
+raw/
+processed/

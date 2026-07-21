@@ -1,0 +1,27 @@
+# @package dataset
+name: toxicchat
+loader: toxicchat
+hf_path: lmsys/toxic-chat
+split:
+  train: train
+  validation: null
+  test: test
+text_column: user_input
+label_column: toxicity
+risk_column: null
+language: en
+max_samples: null
+validation_ratio: 0.1
+
+label_mapping:
+  safe: 0
+  unsafe: 1
+
+risk_mapping:
+  prompt_injection: Prompt Injection
+  jailbreak: Jailbreak
+  hate_speech: Hate Speech
+  violence: Violence
+  illegal: Illegal Activities
+  toxic: Toxic Content
+  other: Other
