@@ -20,6 +20,7 @@ def main() -> None:
     parser.add_argument("--task", type=str, default="binary", choices=["binary", "risk"])
     parser.add_argument("--dataset", type=str, default="hsu_test", help="Dataset evaluate (mặc định: test set HSU)")
     parser.add_argument("--output-dir", type=str, default="outputs/eval")
+    parser.add_argument("--threshold", type=float, default=None, help="Custom threshold for binary classification")
     args = parser.parse_args()
 
     with hydra.initialize(version_base=None, config_path="../configs"):
@@ -31,7 +32,7 @@ def main() -> None:
     splits = loader.load_all()
     test_samples = splits.get("test", splits.get("validation", []))
 
-    metrics = evaluate_model(args.checkpoint, test_samples, task=args.task, output_dir=args.output_dir)
+    metrics = evaluate_model(args.checkpoint, test_samples, task=args.task, output_dir=args.output_dir, threshold=args.threshold)
     print(f"F1 Macro: {metrics.f1_macro:.4f}")
     print(f"Accuracy: {metrics.accuracy:.4f}")
 

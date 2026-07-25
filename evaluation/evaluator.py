@@ -29,12 +29,14 @@ class Evaluator:
         max_length: int = 256,
         batch_size: int = 32,
         device: str = "auto",
+        threshold: float | None = None,
     ) -> None:
         self.checkpoint_path = checkpoint_path
         self.task = task
         self.max_length = max_length
         self.batch_size = batch_size
         self.device = get_device(device)
+        self.threshold = threshold
         self.model, self.tokenizer = ModelFactory.load_from_checkpoint(
             checkpoint_path, str(self.device)
         )
@@ -59,7 +61,10 @@ class Evaluator:
             with torch.no_grad():
                 outputs = self.model(**encoded)
                 probs = torch.softmax(outputs.logits, dim=-1).cpu().numpy()
-                preds = np.argmax(probs, axis=-1)
+                if self.task == "binary" and self.threshold is not None:
+                    preds = (probs[:, 1] >= self.threshold).astype(int)
+                else:
+                    preds = np.argmax(probs, axis=-1)
 
             all_preds.extend(preds.tolist())
             all_probs.extend(probs.tolist())
@@ -93,6 +98,7 @@ def evaluate_model(
     samples: list,
     task: str = "binary",
     output_dir: str = "outputs/eval",
+    threshold: float | None = None,
 ) -> EvaluationMetrics:
     """Convenience function for script entry points."""
     texts = [s.text for s in samples]
@@ -102,7 +108,7 @@ def evaluate_model(
         labels = [s.risk_label for s in samples if s.risk_label is not None]
         texts = [s.text for s in samples if s.risk_label is not None]
 
-    evaluator = Evaluator(checkpoint_path, task=task)
+    evaluator = Evaluator(checkpoint_path, task=task, threshold=threshold)
     Path(output_dir).mkdir(parents=True, exist_ok=True)
     return evaluator.evaluate_and_save(
         texts, labels, str(Path(output_dir) / f"{task}_metrics.json")
