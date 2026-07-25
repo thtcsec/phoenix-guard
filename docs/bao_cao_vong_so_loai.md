@@ -38,8 +38,8 @@ Phoenix Guard là **AI Prompt Firewall** — lớp lọc đầu vào trước LL
 
 | Metric | Binary | Ghi chú |
 |---|---|---|
-| **F1 Macro** | `____` | Trọng số chấm 60% |
-| Accuracy | `____` | |
+| **F1 Macro** | `0.7677` | Trọng số chấm 60% |
+| Accuracy | `0.9380` | |
 | Precision | `____` | |
 | Recall | `____` | |
 | F1 Micro | `____` | |
@@ -50,7 +50,7 @@ Phoenix Guard là **AI Prompt Firewall** — lớp lọc đầu vào trước LL
 
 ```powershell
 # Lệnh reproduce kết quả F1
-python scripts/evaluate.py --checkpoint checkpoints/binary/best --task binary
+python scripts/evaluate.py --checkpoint checkpoints/binary/best --task binary --threshold 0.990
 ```
 
 ---
