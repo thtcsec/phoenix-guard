@@ -23,4 +23,4 @@ early_stopping:
   threshold: 0.001
 logging_steps: 50
 report_to: tensorboard  # tensorboard | wandb | none
-class_weights: null  # auto | null | list
+class_weights: auto  # auto | null | list

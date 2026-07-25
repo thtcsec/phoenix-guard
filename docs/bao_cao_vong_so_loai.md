@@ -38,13 +38,13 @@ Phoenix Guard là **AI Prompt Firewall** — lớp lọc đầu vào trước LL
 
 | Metric | Binary | Ghi chú |
 |---|---|---|
-| **F1 Macro** | `0.4948` | Trọng số chấm 60% |
-| Accuracy | `0.7293` | |
-| Precision | `0.5252` | |
-| Recall | `0.5975` | |
-| F1 Micro | `0.7293` | |
+| **F1 Macro** | `____` | Trọng số chấm 60% |
+| Accuracy | `____` | |
+| Precision | `____` | |
+| Recall | `____` | |
+| F1 Micro | `____` | |
 
-**Mô hình sử dụng:** `PhoBERT-base` (vinai/phobert-base)  
+**Mô hình sử dụng:** `MiniLM` (sentence-transformers/all-MiniLM-L6-v2)  
 **Dataset huấn luyện:** BeaverTails + ToxicChat + WildChat  
 **Tập đánh giá:** AI_Driven_Challenge_EN_Test.csv
 
@@ -98,7 +98,7 @@ pip install -e .
 python scripts/download_test_set.py
 
 # Huấn luyện
-python scripts/train.py model=phobert_base dataset=beavertails training.task=binary
+python scripts/train.py model=minilm dataset=combined_btc training.task=binary
 
 # Inference 1 prompt
 python inference/predict.py "Your prompt" --binary-checkpoint checkpoints/binary/best
