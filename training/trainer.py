@@ -85,7 +85,7 @@ class PhoenixTrainer:
             report_to=report_to_list,
             logging_dir=str(Path(self.paths["log_dir"]) / task),
             seed=self.project_config.get("seed", 42),
-            remove_unused_columns=False,
+            remove_unused_columns=True,
         )
 
     def _tokenize_dataset(
@@ -146,7 +146,7 @@ class PhoenixTrainer:
             "args": training_args,
             "train_dataset": train_ds,
             "eval_dataset": eval_ds,
-            "tokenizer": tokenizer,
+            "processing_class": tokenizer,
             "compute_metrics": lambda p: compute_metrics(p, task=task),
             "callbacks": callbacks,
         }

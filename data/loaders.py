@@ -141,7 +141,12 @@ class ToxicChatLoader(BaseDatasetLoader):
     """Loader for lmsys/toxic-chat."""
 
     def load_split(self, split: str) -> list[DatasetSample]:
-        ds = load_dataset(self.config["hf_path"], split=split)
+        config_name = self.config.get("hf_config_name")
+        if config_name:
+            ds = load_dataset(self.config["hf_path"], config_name, split=split)
+        else:
+            ds = load_dataset(self.config["hf_path"], split=split)
+        
         text_col = self.config["text_column"]
         label_col = self.config.get("label_column", "toxicity")
         samples: list[DatasetSample] = []
