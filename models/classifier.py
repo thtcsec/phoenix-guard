@@ -39,11 +39,13 @@ class PhoenixGuardClassifier(nn.Module):
         input_ids: torch.Tensor,
         attention_mask: torch.Tensor | None = None,
         labels: torch.Tensor | None = None,
+        **kwargs: Any,
     ) -> Any:
         return self.backbone(
             input_ids=input_ids,
             attention_mask=attention_mask,
             labels=labels,
+            **kwargs,
         )
 
     def predict_proba(

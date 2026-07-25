@@ -38,13 +38,13 @@ Phoenix Guard là **AI Prompt Firewall** — lớp lọc đầu vào trước LL
 
 | Metric | Binary | Ghi chú |
 |---|---|---|
-| **F1 Macro** | `____` | Trọng số chấm 60% |
-| Accuracy | `____` | |
-| Precision | `____` | |
-| Recall | `____` | |
-| F1 Micro | `____` | |
+| **F1 Macro** | `0.4948` | Trọng số chấm 60% |
+| Accuracy | `0.7293` | |
+| Precision | `0.5252` | |
+| Recall | `0.5975` | |
+| F1 Micro | `0.7293` | |
 
-**Mô hình sử dụng:** `____` (PhoBERT-base / MiniLM / …)  
+**Mô hình sử dụng:** `PhoBERT-base` (vinai/phobert-base)  
 **Dataset huấn luyện:** BeaverTails + ToxicChat + WildChat  
 **Tập đánh giá:** AI_Driven_Challenge_EN_Test.csv
 

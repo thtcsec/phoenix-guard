@@ -44,7 +44,8 @@ class Evaluator:
         all_preds: list[int] = []
         all_probs: list[list[float]] = []
 
-        for i in range(0, len(texts), self.batch_size):
+        from tqdm import tqdm
+        for i in tqdm(range(0, len(texts), self.batch_size), desc=f"Evaluating {self.task}"):
             batch_texts = texts[i : i + self.batch_size]
             encoded = self.tokenizer(
                 batch_texts,

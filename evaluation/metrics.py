@@ -56,6 +56,7 @@ def compute_full_metrics(
     report = classification_report(
         y_true,
         y_pred,
+        labels=list(range(len(label_names))) if label_names else None,
         target_names=label_names,
         output_dict=True,
         zero_division=0,
