@@ -44,8 +44,6 @@ def config_to_dict(cfg: DictConfig) -> dict[str, Any]:
 
 def get_dataset_config(cfg: DictConfig) -> dict[str, Any]:
     """Resolve dataset config with project paths for loaders."""
-    merged = OmegaConf.merge(
-        {"paths": cfg.paths, "project_root": cfg.paths.root},
-        cfg.dataset,
-    )
-    return OmegaConf.to_container(merged, resolve=True)  # type: ignore[return-value]
+    dataset_cfg = OmegaConf.to_container(cfg.dataset, resolve=True)
+    dataset_cfg["project_root"] = cfg.paths.root
+    return dataset_cfg
