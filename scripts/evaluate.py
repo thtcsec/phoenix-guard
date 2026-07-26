@@ -32,9 +32,21 @@ def main() -> None:
     splits = loader.load_all()
     test_samples = splits.get("test", splits.get("validation", []))
 
-    metrics = evaluate_model(args.checkpoint, test_samples, task=args.task, output_dir=args.output_dir, threshold=args.threshold)
-    print(f"F1 Macro: {metrics.f1_macro:.4f}")
-    print(f"Accuracy: {metrics.accuracy:.4f}")
+    metrics = evaluate_model(
+        args.checkpoint,
+        test_samples,
+        task=args.task,
+        output_dir=args.output_dir,
+        threshold=args.threshold,
+    )
+    print(f"F1 Macro : {metrics.f1_macro:.4f}")
+    print(f"Accuracy : {metrics.accuracy:.4f}")
+    print(f"Precision: {metrics.precision:.4f}")
+    print(f"Recall   : {metrics.recall:.4f}")
+    print(f"F1 Micro : {metrics.f1_micro:.4f}")
+    if metrics.roc_auc is not None:
+        print(f"ROC-AUC  : {metrics.roc_auc:.4f}")
+    print(f"Saved    : {args.output_dir}/{args.task}_metrics.json")
 
 
 if __name__ == "__main__":

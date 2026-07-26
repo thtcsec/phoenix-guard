@@ -1,6 +1,6 @@
 # @package _global_
 defaults:
-  - model: phobert_base
+  - model: minilm
   - dataset: combined_btc
   - training: default
   - _self_

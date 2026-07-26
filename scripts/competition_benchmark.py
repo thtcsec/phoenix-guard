@@ -38,6 +38,7 @@ def main() -> None:
         action="store_true",
         help="Chỉ chạy binary classifier (đo latency nhanh hơn)",
     )
+    parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--device", type=str, default="auto")
     parser.add_argument("--fp16", action="store_true", default=True)
     parser.add_argument(
@@ -63,10 +64,11 @@ def main() -> None:
         num_prompts=args.num_prompts,
         text_column=args.text_column,
         binary_only=args.binary_only,
+        batch_size=args.batch_size,
     )
     result.hardware_note = (
         f"{platform.processor()} | {platform.system()} | "
-        f"GPU: {result.device}"
+        f"device={result.device} | batch_size={result.batch_size}"
     )
 
     out = Path(args.output)
@@ -77,6 +79,7 @@ def main() -> None:
     print("  KẾT QUẢ BENCHMARK VÒNG SƠ LOẠI")
     print("=" * 50)
     print(f"  Số prompt      : {result.num_prompts:,}")
+    print(f"  Batch size     : {result.batch_size}")
     print(f"  Tổng thời gian : {result.total_time_seconds:.2f} giây")
     print(f"  Latency TB     : {result.avg_latency_ms:.2f} ms/prompt")
     print(f"  P95 latency    : {result.p95_latency_ms:.2f} ms")
