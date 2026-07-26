@@ -19,6 +19,7 @@ pyyaml>=6.0.1
 # Logging & UX
 rich>=13.7.0
 tensorboard>=2.16.0
+reportlab>=5.0.0
 
 # Optimization (optional, install when needed)
 optimum[onnxruntime]>=1.17.0

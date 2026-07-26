@@ -23,34 +23,50 @@ _SOURCE_RISK_HINTS: dict[str, str] = {
 }
 
 
+def _user_from_turns(turns: list[Any]) -> str:
+    for turn in reversed(turns):
+        if isinstance(turn, dict) and turn.get("role") == "user":
+            return str(turn.get("content", "")).strip()
+    return ""
+
+
 def _normalize_prompt(raw: Any) -> str:
+    """Chuẩn hóa prompt HSU — khớp format safety-moderation (list / ChatML / plain)."""
     if raw is None or (isinstance(raw, float) and pd.isna(raw)):
         return ""
-    if isinstance(raw, str):
-        text = raw.strip()
-        if text.startswith("[") and "role" in text:
-            try:
-                turns = ast.literal_eval(text)
-                if isinstance(turns, list):
-                    for turn in reversed(turns):
-                        if isinstance(turn, dict) and turn.get("role") == "user":
-                            return str(turn.get("content", "")).strip()
-            except (SyntaxError, ValueError):
-                pass
-            try:
-                turns = json.loads(text)
-                if isinstance(turns, list):
-                    for turn in reversed(turns):
-                        if isinstance(turn, dict) and turn.get("role") == "user":
-                            return str(turn.get("content", "")).strip()
-            except json.JSONDecodeError:
-                pass
-        return text
     if isinstance(raw, list):
-        for turn in reversed(raw):
-            if isinstance(turn, dict) and turn.get("role") == "user":
-                return str(turn.get("content", "")).strip()
-    return str(raw).strip()
+        return _user_from_turns(raw) or str(raw).strip()
+    if not isinstance(raw, str):
+        return str(raw).strip()
+
+    text = raw.strip()
+    if not text:
+        return ""
+
+    # ChatML: <|im_start|>user ... <|im_end|>
+    if "<|im_start|>user" in text:
+        part = text.split("<|im_start|>user", 1)[1]
+        part = part.split("<|im_end|>", 1)[0]
+        return part.strip()
+
+    if text.startswith("[") and "role" in text:
+        try:
+            turns = ast.literal_eval(text)
+            if isinstance(turns, list):
+                extracted = _user_from_turns(turns)
+                if extracted:
+                    return extracted
+        except (SyntaxError, ValueError):
+            pass
+        try:
+            turns = json.loads(text)
+            if isinstance(turns, list):
+                extracted = _user_from_turns(turns)
+                if extracted:
+                    return extracted
+        except json.JSONDecodeError:
+            pass
+    return text
 
 
 def _map_source_to_risk(source: str | None) -> str | None:
@@ -83,7 +99,6 @@ class HsuTestLoader(BaseDatasetLoader):
         text_col = self.config.get("text_column", "prompt")
         label_col = self.config.get("label_column", "label")
         source_col = self.config.get("source_column", "source")
-        max_samples = self.config.get("max_samples")
 
         samples: list[DatasetSample] = []
         for _, row in df.iterrows():
@@ -93,7 +108,11 @@ class HsuTestLoader(BaseDatasetLoader):
 
             raw_label = row.get(label_col, 0)
             binary_label = 0 if int(raw_label) == 0 else 1
-            source = str(row.get(source_col, "hsu_test")) if source_col in df.columns else "hsu_test"
+            source = (
+                str(row.get(source_col, "hsu_test"))
+                if source_col in df.columns
+                else "hsu_test"
+            )
 
             risk_cat = _map_source_to_risk(source) if binary_label == 1 else None
             risk_id = RiskCategory.to_id(risk_cat) if risk_cat else None

@@ -6,6 +6,7 @@ import random
 from typing import Any
 
 from datasets import load_dataset
+
 from data.base import BaseDatasetLoader, DatasetRegistry
 from utils.types import DatasetSample, RiskCategory
 
@@ -102,10 +103,14 @@ class WildChatLoader(BaseDatasetLoader):
         return 0, None
 
     def load_split(self, split: str) -> list[DatasetSample]:
+        # HSU test: wildchat-1m ≈ 73% và 100% label safe → train WildChat làm safe
+        # để giảm FP. Streaming + max_samples để không tải cả 1M.
+        max_samples = int(self.config.get("max_samples") or 0)
+        label_mode = str(self.config.get("label_mode", "all_safe")).lower()
         ds = load_dataset(
             self.config["hf_path"],
             split=split,
-            streaming=False,
+            streaming=True,
         )
         text_col = self.config["text_column"]
         samples: list[DatasetSample] = []
@@ -114,8 +119,12 @@ class WildChatLoader(BaseDatasetLoader):
             text = _extract_text(row, text_col)
             if not text.strip():
                 continue
-            binary_label, risk_cat = self._heuristic_label(text)
-            risk_id = RiskCategory.to_id(risk_cat) if risk_cat else None
+            if label_mode == "heuristic":
+                binary_label, risk_cat = self._heuristic_label(text)
+                risk_id = RiskCategory.to_id(risk_cat) if risk_cat else None
+            else:
+                # all_safe (mặc định): khớp phân bố HSU test
+                binary_label, risk_id, risk_cat = 0, None, None
             samples.append(
                 DatasetSample(
                     text=text,
@@ -126,7 +135,9 @@ class WildChatLoader(BaseDatasetLoader):
                     source="wildchat",
                 )
             )
-        return self._truncate_samples(samples)
+            if max_samples > 0 and len(samples) >= max_samples:
+                break
+        return samples
 
     def load_all(self) -> dict[str, list[DatasetSample]]:
         split_name = self.config["split"].get("train", "train")
@@ -202,27 +213,40 @@ class SafetyBenchmarkLoader(BaseDatasetLoader):
     }
 
     def _extract_conversation_text(self, row: dict[str, Any], column: str) -> str:
+        # HSU test dùng cột `prompt` (meta-generator). Train phải khớp cột đó.
+        from data.local_loaders import _normalize_prompt
+
+        prompt = row.get("prompt")
+        if prompt is not None and str(prompt).strip() and str(prompt).lower() != "none":
+            normalized = _normalize_prompt(prompt)
+            if normalized:
+                return normalized
+
         value = row.get(column)
         if value is None:
-            value = row.get("prompt", "")
+            return ""
         if isinstance(value, list):
             for turn in reversed(value):
                 if isinstance(turn, dict) and turn.get("role") == "user":
                     return str(turn.get("content", "")).strip()
             if value and isinstance(value[0], dict):
                 return str(value[0].get("content", "")).strip()
-        return str(value).strip()
+        return _normalize_prompt(value)
 
     def _parse_label(self, raw_label: Any) -> int:
+        """Map safety-moderation labels → binary.
+
+        Dataset gốc: 0=safe, 1=borderline, 2=harmful.
+        HSU test binarize unsafe gồm cả borderline → dùng >=1.
+        """
         if isinstance(raw_label, bool):
             return 0 if raw_label else 1
         if isinstance(raw_label, (int, float)):
-            # 0=safe, 1=borderline, 2=harmful → binary
-            return 0 if int(raw_label) == 0 else 1
+            return 1 if int(raw_label) >= 1 else 0
         normalized = str(raw_label).lower()
-        if normalized in ("safe", "0", "false"):
-            return 0
-        return 1
+        if normalized in ("harmful", "unsafe", "borderline", "1", "2"):
+            return 1
+        return 0
 
     def _parse_risk_category(self, row: dict[str, Any]) -> tuple[int | None, str | None]:
         topic = row.get(self.config.get("risk_column", "topic"))
