@@ -62,31 +62,38 @@ class PhoenixTrainer:
         else:
             report_to_list = ["tensorboard"]
 
-        return TrainingArguments(
-            output_dir=output_dir,
-            num_train_epochs=tc.get("epochs", 5),
-            per_device_train_batch_size=tc.get("batch_size", 8),
-            per_device_eval_batch_size=tc.get("eval_batch_size", 16),
-            gradient_accumulation_steps=tc.get("gradient_accumulation_steps", 4),
-            learning_rate=tc.get("learning_rate", 2e-5),
-            weight_decay=tc.get("weight_decay", 0.01),
-            warmup_ratio=tc.get("warmup_ratio", 0.1),
-            max_grad_norm=tc.get("max_grad_norm", 1.0),
-            fp16=tc.get("fp16", True) and torch.cuda.is_available(),
-            bf16=tc.get("bf16", False),
-            dataloader_num_workers=tc.get("dataloader_num_workers", 2),
-            eval_strategy=tc.get("eval_strategy", "epoch"),
-            save_strategy=tc.get("save_strategy", "epoch"),
-            load_best_model_at_end=tc.get("load_best_model_at_end", True),
-            metric_for_best_model=tc.get("metric_for_best_model", "f1_macro"),
-            greater_is_better=tc.get("greater_is_better", True),
-            save_total_limit=tc.get("save_total_limit", 3),
-            logging_steps=tc.get("logging_steps", 50),
-            report_to=report_to_list,
-            logging_dir=str(Path(self.paths["log_dir"]) / task),
-            seed=self.project_config.get("seed", 42),
-            remove_unused_columns=True,
-        )
+        kwargs: dict[str, Any] = {
+            "output_dir": output_dir,
+            "num_train_epochs": tc.get("epochs", 5),
+            "per_device_train_batch_size": tc.get("batch_size", 8),
+            "per_device_eval_batch_size": tc.get("eval_batch_size", 16),
+            "gradient_accumulation_steps": tc.get("gradient_accumulation_steps", 4),
+            "learning_rate": tc.get("learning_rate", 2e-5),
+            "weight_decay": tc.get("weight_decay", 0.01),
+            "warmup_ratio": tc.get("warmup_ratio", 0.1),
+            "max_grad_norm": tc.get("max_grad_norm", 1.0),
+            "fp16": tc.get("fp16", True) and torch.cuda.is_available(),
+            "bf16": tc.get("bf16", False),
+            "dataloader_num_workers": tc.get("dataloader_num_workers", 2),
+            "eval_strategy": tc.get("eval_strategy", "epoch"),
+            "save_strategy": tc.get("save_strategy", "epoch"),
+            "load_best_model_at_end": tc.get("load_best_model_at_end", True),
+            "metric_for_best_model": tc.get("metric_for_best_model", "f1_macro"),
+            "greater_is_better": tc.get("greater_is_better", True),
+            "save_total_limit": tc.get("save_total_limit", 3),
+            "logging_steps": tc.get("logging_steps", 50),
+            "report_to": report_to_list,
+            "logging_dir": str(Path(self.paths["log_dir"]) / task),
+            "seed": self.project_config.get("seed", 42),
+            "remove_unused_columns": True,
+        }
+        if tc.get("save_steps"):
+            kwargs["save_steps"] = int(tc["save_steps"])
+        if tc.get("eval_steps"):
+            kwargs["eval_steps"] = int(tc["eval_steps"])
+        if tc.get("gradient_checkpointing"):
+            kwargs["gradient_checkpointing"] = True
+        return TrainingArguments(**kwargs)
 
     def _tokenize_dataset(
         self,

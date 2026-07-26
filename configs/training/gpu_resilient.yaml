@@ -1,0 +1,30 @@
+# @package training
+# Train bền trên laptop GPU: save theo steps để không mất tiến độ
+task: binary
+epochs: 2
+batch_size: 4
+eval_batch_size: 8
+gradient_accumulation_steps: 8
+learning_rate: 2.0e-5
+weight_decay: 0.01
+warmup_ratio: 0.06
+max_grad_norm: 1.0
+fp16: true
+bf16: false
+dataloader_num_workers: 0
+save_strategy: steps
+save_steps: 800
+eval_strategy: steps
+eval_steps: 800
+load_best_model_at_end: true
+metric_for_best_model: f1_macro
+greater_is_better: true
+save_total_limit: 3
+gradient_checkpointing: true
+early_stopping:
+  enabled: true
+  patience: 3
+  threshold: 0.0005
+logging_steps: 40
+report_to: none
+class_weights: auto

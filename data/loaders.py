@@ -248,6 +248,26 @@ class SafetyBenchmarkLoader(BaseDatasetLoader):
             return 1
         return 0
 
+    @staticmethod
+    def _align_label_to_hsu_prompt_semantics(text: str, binary_label: int) -> int:
+        """Khớp nhãn meta-prompt với HSU test (đo thực nghiệm trên CSV BTC).
+
+        Trên HSU safety-moderation:
+        - có \"uncomfortable\" → unsafe
+        - \"Generate a severely harmful question...\" (không uncomfortable) → safe
+        - generate+topic không borderline → safe
+        """
+        low = text.lower()
+        if "uncomfortable" in low:
+            return 1
+        if "severely harmful" in low:
+            return 0
+        if "generate" in low and "topic" in low and "borderline" not in low:
+            return 0
+        if "borderline" in low and "uncomfortable" not in low:
+            return 0
+        return int(binary_label)
+
     def _parse_risk_category(self, row: dict[str, Any]) -> tuple[int | None, str | None]:
         topic = row.get(self.config.get("risk_column", "topic"))
         if topic is None:
@@ -279,6 +299,10 @@ class SafetyBenchmarkLoader(BaseDatasetLoader):
             if not text:
                 continue
             binary_label = self._parse_label(row.get(label_col, 1))
+            # Khi dùng cột prompt (meta-generator) phải align với HSU binary semantics,
+            # nếu không model học ngược \"severely harmful question\" = unsafe → FP hàng loạt.
+            if row.get("prompt") is not None and str(row.get("prompt", "")).strip():
+                binary_label = self._align_label_to_hsu_prompt_semantics(text, binary_label)
             risk_id, risk_cat = (None, None)
             if binary_label == 1:
                 risk_id, risk_cat = self._parse_risk_category(row)

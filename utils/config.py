@@ -24,16 +24,27 @@ def merge_configs(*configs: DictConfig) -> DictConfig:
     return merged
 
 
+def _resolve_path(value: str | Path, root: Path) -> str:
+    path = Path(str(value))
+    if path.is_absolute():
+        return str(path.resolve())
+    return str((root / path).resolve())
+
+
 def resolve_paths(cfg: DictConfig) -> DictConfig:
-    """Resolve relative paths against project root."""
+    """Resolve relative paths against project root (honors Hydra overrides)."""
     root = Path(cfg.paths.root).resolve()
     cfg.paths.root = str(root)
-    cfg.paths.data_dir = str(root / "data")
-    cfg.paths.raw_data_dir = str(root / "data" / "raw")
-    cfg.paths.processed_data_dir = str(root / "data" / "processed")
-    cfg.paths.checkpoint_dir = str(root / "checkpoints")
-    cfg.paths.output_dir = str(root / "outputs")
-    cfg.paths.log_dir = str(root / "runs")
+    cfg.paths.data_dir = _resolve_path(cfg.paths.get("data_dir", "data"), root)
+    cfg.paths.raw_data_dir = _resolve_path(cfg.paths.get("raw_data_dir", "data/raw"), root)
+    cfg.paths.processed_data_dir = _resolve_path(
+        cfg.paths.get("processed_data_dir", "data/processed"), root
+    )
+    cfg.paths.checkpoint_dir = _resolve_path(
+        cfg.paths.get("checkpoint_dir", "checkpoints"), root
+    )
+    cfg.paths.output_dir = _resolve_path(cfg.paths.get("output_dir", "outputs"), root)
+    cfg.paths.log_dir = _resolve_path(cfg.paths.get("log_dir", "runs"), root)
     return cfg
 
 

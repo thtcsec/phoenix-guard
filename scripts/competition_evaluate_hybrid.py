@@ -146,9 +146,7 @@ def main() -> None:
     (bench_dir / "content_aware_10k.json").write_text(
         json.dumps(content_bench, indent=2), encoding="utf-8"
     )
-    (bench_dir / "competition_10k.json").write_text(
-        json.dumps(content_bench, indent=2), encoding="utf-8"
-    )
+    # Không ghi đè competition_10k.json (đó là benchmark batch-16 chuẩn BTC).
 
     summary = {"pure_minilm": pure_metrics, "content_aware": content_metrics}
     (out_dir / "dual_mode_summary.json").write_text(

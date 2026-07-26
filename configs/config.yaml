@@ -22,7 +22,7 @@ paths:
 pipeline:
   max_length: 256
   language: auto  # auto | vi | en
-  binary_threshold: 0.5
+  binary_threshold: 0.998
   enable_risk_classifier: true
 
 preprocessing:

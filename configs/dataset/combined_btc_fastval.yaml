@@ -1,0 +1,22 @@
+# @package dataset
+# Train full + validation subset nhanh (không đụng validation.jsonl gốc)
+name: combined_btc_fastval
+loader: jsonl
+project_root: ${paths.root}
+paths:
+  train: ${paths.processed_data_dir}/train.jsonl
+  validation: ${paths.processed_data_dir}/validation_fast.jsonl
+  test: ${paths.processed_data_dir}/test.jsonl
+
+label_mapping:
+  safe: 0
+  unsafe: 1
+
+risk_mapping:
+  prompt_injection: Prompt Injection
+  jailbreak: Jailbreak
+  hate_speech: Hate Speech
+  violence: Violence
+  illegal: Illegal Activities
+  toxic: Toxic Content
+  other: Other
