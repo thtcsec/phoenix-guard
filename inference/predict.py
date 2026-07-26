@@ -26,7 +26,14 @@ def main() -> None:
         default=None,
         help="Path to risk classifier checkpoint",
     )
+    parser.add_argument(
+        "--binary-stage2-checkpoint",
+        type=str,
+        default=None,
+        help="Path to Stage 2 binary classifier checkpoint",
+    )
     parser.add_argument("--threshold", type=float, default=0.5)
+    parser.add_argument("--stage1-threshold", type=float, default=0.3)
     parser.add_argument("--device", type=str, default="auto")
     parser.add_argument("--fp16", action="store_true", default=True)
     parser.add_argument("--output", type=str, default=None, help="Save JSON to file")
@@ -35,8 +42,10 @@ def main() -> None:
     setup_logging()
     firewall = PromptFirewall(
         binary_checkpoint=args.binary_checkpoint,
+        binary_stage2_checkpoint=args.binary_stage2_checkpoint,
         risk_checkpoint=args.risk_checkpoint,
         binary_threshold=args.threshold,
+        binary_stage1_threshold=args.stage1_threshold,
         device=args.device,
         use_fp16=args.fp16,
     )

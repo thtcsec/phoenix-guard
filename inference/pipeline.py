@@ -22,9 +22,11 @@ class PipelineConfig:
     """Inference pipeline configuration."""
 
     binary_checkpoint: str
+    binary_stage2_checkpoint: str | None = None
     risk_checkpoint: str | None = None
     max_length: int = 256
     binary_threshold: float = 0.5
+    binary_stage1_threshold: float = 0.3
     device: str = "auto"
     use_fp16: bool = True
     use_torch_compile: bool = False
@@ -49,6 +51,11 @@ class InferencePipeline:
             from models.onnx_export import load_onnx_model
 
             self.binary_model = load_onnx_model(self.config.binary_checkpoint)
+            self.binary_stage2_model = (
+                load_onnx_model(self.config.binary_stage2_checkpoint)
+                if self.config.binary_stage2_checkpoint
+                else None
+            )
             self.risk_model = (
                 load_onnx_model(self.config.risk_checkpoint)
                 if self.config.risk_checkpoint and self.config.enable_risk_classifier
@@ -57,6 +64,11 @@ class InferencePipeline:
             from transformers import AutoTokenizer
 
             self.binary_tokenizer = AutoTokenizer.from_pretrained(self.config.binary_checkpoint)
+            self.binary_stage2_tokenizer = (
+                AutoTokenizer.from_pretrained(self.config.binary_stage2_checkpoint)
+                if self.binary_stage2_model
+                else None
+            )
             self.risk_tokenizer = (
                 AutoTokenizer.from_pretrained(self.config.risk_checkpoint)
                 if self.risk_model
@@ -66,6 +78,13 @@ class InferencePipeline:
             self.binary_model, self.binary_tokenizer = ModelFactory.load_from_checkpoint(
                 self.config.binary_checkpoint, str(self.device)
             )
+            if self.config.binary_stage2_checkpoint:
+                self.binary_stage2_model, self.binary_stage2_tokenizer = ModelFactory.load_from_checkpoint(
+                    self.config.binary_stage2_checkpoint, str(self.device)
+                )
+            else:
+                self.binary_stage2_model, self.binary_stage2_tokenizer = None, None
+
             if self.config.enable_risk_classifier and self.config.risk_checkpoint:
                 self.risk_model, self.risk_tokenizer = ModelFactory.load_from_checkpoint(
                     self.config.risk_checkpoint, str(self.device)
@@ -75,11 +94,15 @@ class InferencePipeline:
 
             if self.config.use_fp16 and self.device.type == "cuda":
                 self.binary_model.half()
+                if self.binary_stage2_model:
+                    self.binary_stage2_model.half()
                 if self.risk_model:
                     self.risk_model.half()
 
             if self.config.use_torch_compile and hasattr(torch, "compile"):
                 self.binary_model = torch.compile(self.binary_model)
+                if self.binary_stage2_model:
+                    self.binary_stage2_model = torch.compile(self.binary_stage2_model)
                 if self.risk_model:
                     self.risk_model = torch.compile(self.risk_model)
 
@@ -120,7 +143,18 @@ class InferencePipeline:
             text, self.binary_model, self.binary_tokenizer
         )
         unsafe_prob = binary_probs[1] if len(binary_probs) > 1 else 1.0 - binary_probs[0]
-        is_safe = unsafe_prob < self.config.binary_threshold
+        
+        if self.config.binary_stage2_checkpoint:
+            is_safe = unsafe_prob < self.config.binary_stage1_threshold
+            if not is_safe:
+                # Suspected unsafe by Stage 1, run Stage 2 for verification
+                binary_probs = self._infer_single_model(
+                    text, self.binary_stage2_model, self.binary_stage2_tokenizer
+                )
+                unsafe_prob = binary_probs[1] if len(binary_probs) > 1 else 1.0 - binary_probs[0]
+                is_safe = unsafe_prob < self.config.binary_threshold
+        else:
+            is_safe = unsafe_prob < self.config.binary_threshold
 
         result = ClassificationResult(
             safe=is_safe,

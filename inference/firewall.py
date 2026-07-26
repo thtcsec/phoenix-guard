@@ -45,9 +45,11 @@ class PromptFirewall:
         cfg = load_config(config_path)
         return cls(
             binary_checkpoint=cfg.inference.binary_checkpoint,
+            binary_stage2_checkpoint=cfg.inference.get("binary_stage2_checkpoint"),
             risk_checkpoint=cfg.inference.get("risk_checkpoint"),
             max_length=cfg.pipeline.max_length,
             binary_threshold=cfg.pipeline.binary_threshold,
+            binary_stage1_threshold=cfg.pipeline.get("binary_stage1_threshold", 0.3),
             device=cfg.inference.device,
             use_fp16=cfg.inference.use_fp16,
             enable_risk_classifier=cfg.pipeline.enable_risk_classifier,

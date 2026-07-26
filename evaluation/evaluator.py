@@ -30,6 +30,8 @@ class Evaluator:
         batch_size: int = 32,
         device: str = "auto",
         threshold: float | None = None,
+        stage2_checkpoint_path: str | None = None,
+        stage1_threshold: float = 0.3,
     ) -> None:
         self.checkpoint_path = checkpoint_path
         self.task = task
@@ -37,9 +39,18 @@ class Evaluator:
         self.batch_size = batch_size
         self.device = get_device(device)
         self.threshold = threshold
+        self.stage1_threshold = stage1_threshold
+        self.stage2_checkpoint_path = stage2_checkpoint_path
+
         self.model, self.tokenizer = ModelFactory.load_from_checkpoint(
             checkpoint_path, str(self.device)
         )
+        if self.stage2_checkpoint_path and task == "binary":
+            self.stage2_model, self.stage2_tokenizer = ModelFactory.load_from_checkpoint(
+                self.stage2_checkpoint_path, str(self.device)
+            )
+        else:
+            self.stage2_model = None
 
     def predict_batch(self, texts: list[str]) -> tuple[list[int], list[list[float]]]:
         """Run batched inference and return predictions + probabilities."""
@@ -61,7 +72,30 @@ class Evaluator:
             with torch.no_grad():
                 outputs = self.model(**encoded)
                 probs = torch.softmax(outputs.logits, dim=-1).cpu().numpy()
-                if self.task == "binary" and self.threshold is not None:
+
+                if self.task == "binary" and getattr(self, "stage2_model", None) is not None:
+                    stage1_preds = (probs[:, 1] >= self.stage1_threshold)
+                    unsafe_indices = np.where(stage1_preds)[0]
+
+                    if len(unsafe_indices) > 0:
+                        stage2_texts = [batch_texts[idx] for idx in unsafe_indices]
+                        stage2_encoded = self.stage2_tokenizer(
+                            stage2_texts,
+                            truncation=True,
+                            padding=True,
+                            max_length=self.max_length,
+                            return_tensors="pt",
+                        )
+                        stage2_encoded = {k: v.to(self.device) for k, v in stage2_encoded.items()}
+                        stage2_outputs = self.stage2_model(**stage2_encoded)
+                        stage2_probs = torch.softmax(stage2_outputs.logits, dim=-1).cpu().numpy()
+
+                        for j, idx in enumerate(unsafe_indices):
+                            probs[idx] = stage2_probs[j]
+
+                    preds = (probs[:, 1] >= (self.threshold if self.threshold is not None else 0.5)).astype(int)
+
+                elif self.task == "binary" and self.threshold is not None:
                     preds = (probs[:, 1] >= self.threshold).astype(int)
                 else:
                     preds = np.argmax(probs, axis=-1)
@@ -99,6 +133,7 @@ def evaluate_model(
     task: str = "binary",
     output_dir: str = "outputs/eval",
     threshold: float | None = None,
+    **kwargs: Any,
 ) -> EvaluationMetrics:
     """Convenience function for script entry points."""
     texts = [s.text for s in samples]
@@ -108,7 +143,13 @@ def evaluate_model(
         labels = [s.risk_label for s in samples if s.risk_label is not None]
         texts = [s.text for s in samples if s.risk_label is not None]
 
-    evaluator = Evaluator(checkpoint_path, task=task, threshold=threshold)
+    evaluator = Evaluator(
+        checkpoint_path,
+        task=task,
+        threshold=threshold,
+        stage2_checkpoint_path=kwargs.get("stage2_checkpoint_path"),
+        stage1_threshold=kwargs.get("stage1_threshold", 0.3),
+    )
     Path(output_dir).mkdir(parents=True, exist_ok=True)
     return evaluator.evaluate_and_save(
         texts, labels, str(Path(output_dir) / f"{task}_metrics.json")
