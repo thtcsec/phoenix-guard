@@ -26,7 +26,7 @@ def main() -> None:
         default=None,
         help="Path to risk classifier checkpoint",
     )
-    parser.add_argument("--threshold", type=float, default=0.60)
+    parser.add_argument("--threshold", type=float, default=0.90)
     parser.add_argument("--device", type=str, default="auto")
     parser.add_argument("--fp16", action="store_true", default=True)
     parser.add_argument(
