@@ -48,9 +48,12 @@ class InferencePipeline:
         if self.config.use_onnx:
             from models.onnx_export import load_onnx_model
 
-            self.binary_model = load_onnx_model(self.config.binary_checkpoint)
+            prefer_cuda = self.device.type == "cuda"
+            self.binary_model = load_onnx_model(
+                self.config.binary_checkpoint, prefer_cuda=prefer_cuda
+            )
             self.risk_model = (
-                load_onnx_model(self.config.risk_checkpoint)
+                load_onnx_model(self.config.risk_checkpoint, prefer_cuda=prefer_cuda)
                 if self.config.risk_checkpoint and self.config.enable_risk_classifier
                 else None
             )
@@ -62,6 +65,9 @@ class InferencePipeline:
                 if self.risk_model
                 else None
             )
+            # Optimum ORT models keep tensors on the provider device
+            if prefer_cuda:
+                self.device = torch.device("cuda")
         else:
             self.binary_model, self.binary_tokenizer = ModelFactory.load_from_checkpoint(
                 self.config.binary_checkpoint, str(self.device)

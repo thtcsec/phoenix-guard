@@ -21,9 +21,10 @@ rich>=13.7.0
 tensorboard>=2.16.0
 reportlab>=5.0.0
 
-# Optimization (optional, install when needed)
+# Optimization (optional)
 optimum[onnxruntime]>=1.17.0
-onnxruntime>=1.17.0
+onnxruntime-gpu>=1.17.0; platform_system != "Darwin"
+onnxruntime>=1.17.0; platform_system == "Darwin"
 
 # Training extras
 peft>=0.10.0

@@ -111,7 +111,8 @@ class CompetitionBenchmarkRunner:
         tokenizer = self.pipeline.binary_tokenizer
         device = self.pipeline.device
         max_length = self.pipeline.config.max_length
-        model.eval()
+        if hasattr(model, "eval"):
+            model.eval()
 
         for i in range(0, len(prompts), batch_size):
             batch = prompts[i : i + batch_size]
@@ -123,6 +124,7 @@ class CompetitionBenchmarkRunner:
                 max_length=max_length,
                 return_tensors="pt",
             )
+            # ONNX CUDA EP + Optimum: keep tensors on CUDA when available
             encoded = {k: v.to(device) for k, v in encoded.items()}
             with torch.no_grad():
                 _ = model(**encoded)

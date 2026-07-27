@@ -26,9 +26,14 @@ def main() -> None:
         default=None,
         help="Path to risk classifier checkpoint",
     )
-    parser.add_argument("--threshold", type=float, default=0.5)
+    parser.add_argument("--threshold", type=float, default=0.60)
     parser.add_argument("--device", type=str, default="auto")
     parser.add_argument("--fp16", action="store_true", default=True)
+    parser.add_argument(
+        "--use-onnx",
+        action="store_true",
+        help="Dùng ONNX Runtime (CUDA EP nếu có)",
+    )
     parser.add_argument("--output", type=str, default=None, help="Save JSON to file")
     args = parser.parse_args()
 
@@ -39,6 +44,8 @@ def main() -> None:
         binary_threshold=args.threshold,
         device=args.device,
         use_fp16=args.fp16,
+        use_onnx=args.use_onnx,
+        enable_risk_classifier=args.risk_checkpoint is not None,
     )
 
     result = firewall.classify(args.prompt)

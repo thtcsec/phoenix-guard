@@ -42,6 +42,11 @@ def main() -> None:
     parser.add_argument("--device", type=str, default="auto")
     parser.add_argument("--fp16", action="store_true", default=True)
     parser.add_argument(
+        "--use-onnx",
+        action="store_true",
+        help="Chạy inference bằng ONNX Runtime (CUDA EP nếu có)",
+    )
+    parser.add_argument(
         "--output",
         type=str,
         default="outputs/benchmark/competition_10k.json",
@@ -54,6 +59,7 @@ def main() -> None:
         risk_checkpoint=args.risk_checkpoint,
         device=args.device,
         use_fp16=args.fp16,
+        use_onnx=args.use_onnx,
         enable_risk_classifier=not args.binary_only and args.risk_checkpoint is not None,
     )
     pipeline = InferencePipeline(config)
@@ -68,8 +74,11 @@ def main() -> None:
     )
     result.hardware_note = (
         f"{platform.processor()} | {platform.system()} | "
-        f"device={result.device} | batch_size={result.batch_size}"
+        f"device={result.device} | batch_size={result.batch_size} | "
+        f"onnx={args.use_onnx}"
     )
+    if args.use_onnx:
+        result.note = (result.note + " | ONNX Runtime").strip(" |")
 
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
