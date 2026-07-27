@@ -180,8 +180,12 @@ python scripts/competition_benchmark.py --binary-checkpoint models/onnx/binary_m
 ### Forensic adversarial
 
 ```powershell
-python scripts/forensic_eval.py --checkpoint checkpoints/binary/best --threshold 0.60
+python scripts/forensic_eval.py --checkpoint checkpoints/binary/best --threshold 0.90
 ```
+
+### Pipeline vòng sơ loại (binary only)
+
+Vòng sơ loại chấm **Safe/Unsafe**. Risk-category classifier (nếu có trong repo) **không** bật trong cấu hình nộp tốc độ/F1.
 
 ---
 
@@ -248,10 +252,10 @@ python scripts/export_onnx.py --checkpoint checkpoints/binary/best --output mode
 
 ## Quyết định kỹ thuật
 
-1. **Pipeline 2 giai đoạn** — Phân loại rủi ro chỉ chạy khi prompt Unsafe, giảm ~40% latency trung bình.
+1. **Binary-first vòng sơ loại** — Chỉ Safe/Unsafe được báo cáo và đo latency; risk-category là mở rộng vòng sau.
 2. **Hydra config** — Không hardcode đường dẫn; thí nghiệm tái lập được từ YAML.
 3. **Registry pattern** — Thêm dataset mới không cần sửa pipeline.
-4. **PhoBERT baseline** — Tối ưu song ngữ Việt-Anh cho bối cảnh HSU.
+4. **MiniLM nộp chính** — Tối ưu tốc độ GPU laptop 6GB; threshold τ=0.90 cân F1 + forensic.
 5. **6 GB VRAM** — Gradient accumulation + FP16 cho phép huấn luyện trên laptop RTX 4050.
 
 ---

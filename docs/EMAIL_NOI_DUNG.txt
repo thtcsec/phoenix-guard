@@ -1,0 +1,33 @@
+Tiêu đề: [Firewall404] Nộp Vòng Sơ loại — Phoenix Guard (AI Prompt Firewall)
+
+Kính gửi Ban Tổ chức HSU AI-Driven Challenge 2026,
+
+Đội Firewall404 xin gửi hồ sơ Vòng Sơ loại:
+
+1) Báo cáo PDF: Firewall404_PhoenixGuard_BaoCao.pdf
+2) Source ZIP: Firewall404_PhoenixGuard_source.zip
+3) Repository: https://github.com/thtcsec/phoenix-guard
+
+Cấu hình nộp chính thức (duy nhất):
+- Model: Pure MiniLM binary Safe/Unsafe
+- Checkpoint: checkpoints/binary/best
+- Threshold τ = 0.90
+- Inference chấm tốc độ: PyTorch CUDA FP16, batch 16
+- Risk-category: tắt ở vòng sơ loại
+- ONNX: thử nghiệm (không dùng để chấm tốc độ)
+
+Kết quả đo trên CSV HSU công khai @ τ=0.90:
+- F1 Macro: 0.6844
+- Confusion TN/FP/FN/TP: 52715 / 8571 / 20 / 3431
+- Recall Unsafe = 3431/(3431+20) = 0.9942
+- Forensic adversarial: 9/9 PASS
+- Latency 10.000 prompt: ~9.56 s (~0.95 ms/prompt, ~1046 ips)
+
+Lưu ý minh bạch: τ=0.99 không nộp (F1 chỉ ~0.6870 nhưng forensic 4/9, lọt hack p=0.9456).
+
+Thành viên:
+- Trịnh Hoàng Tú (HUFLIT)
+- Nguyễn Tấn Thắng (HCMUS)
+
+Trân trọng,
+Firewall404

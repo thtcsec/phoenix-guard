@@ -192,7 +192,7 @@ def main() -> None:
         pure_acc=float(pure.get("accuracy", 0.0)),
         pure_prec=float(pure.get("precision", 0.0)),
         pure_rec=float(pure.get("recall", 0.0)),
-        pure_thr=pure.get("threshold", 0.999),
+        pure_thr=pure.get("threshold", 0.90),
         content_f1=float(content.get("f1_macro", 0.0)),
         content_acc=float(content.get("accuracy", 0.0)),
         content_prec=float(content.get("precision", 0.0)),
