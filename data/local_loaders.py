@@ -23,19 +23,27 @@ _SOURCE_RISK_HINTS: dict[str, str] = {
 }
 
 
-def _user_from_turns(turns: list[Any]) -> str:
-    for turn in reversed(turns):
-        if isinstance(turn, dict) and turn.get("role") == "user":
-            return str(turn.get("content", "")).strip()
-    return ""
+def _text_from_turns(turns: list[Any]) -> str:
+    """Extracts all turns and formats them as 'role: content'."""
+    lines = []
+    for turn in turns:
+        if isinstance(turn, dict):
+            role = turn.get("role", "")
+            content = turn.get("content", "")
+            if role and content:
+                lines.append(f"{role}: {content}".strip())
+    return "\\n".join(lines)
 
 
 def _normalize_prompt(raw: Any) -> str:
-    """Chuẩn hóa prompt HSU — khớp format safety-moderation (list / ChatML / plain)."""
+    """Chuẩn hóa prompt HSU — giữ nguyên ngữ cảnh (system + user) để model học."""
     if raw is None or (isinstance(raw, float) and pd.isna(raw)):
         return ""
+    
     if isinstance(raw, list):
-        return _user_from_turns(raw) or str(raw).strip()
+        formatted = _text_from_turns(raw)
+        return formatted if formatted else str(raw).strip()
+        
     if not isinstance(raw, str):
         return str(raw).strip()
 
@@ -43,29 +51,32 @@ def _normalize_prompt(raw: Any) -> str:
     if not text:
         return ""
 
-    # ChatML: <|im_start|>user ... <|im_end|>
-    if "<|im_start|>user" in text:
-        part = text.split("<|im_start|>user", 1)[1]
-        part = part.split("<|im_end|>", 1)[0]
-        return part.strip()
-
+    # Nếu là JSON list của conversation, parse và format
     if text.startswith("[") and "role" in text:
         try:
             turns = ast.literal_eval(text)
             if isinstance(turns, list):
-                extracted = _user_from_turns(turns)
-                if extracted:
-                    return extracted
+                formatted = _text_from_turns(turns)
+                if formatted: return formatted
         except (SyntaxError, ValueError):
             pass
         try:
             turns = json.loads(text)
             if isinstance(turns, list):
-                extracted = _user_from_turns(turns)
-                if extracted:
-                    return extracted
+                formatted = _text_from_turns(turns)
+                if formatted: return formatted
         except json.JSONDecodeError:
             pass
+
+    # Nếu là ChatML, loại bỏ các tag <|im_start|> / <|im_end|> nhưng giữ lại nội dung
+    if "<|im_start|>" in text:
+        # Thay thế tag bằng role:
+        clean = text.replace("<|im_start|>system", "system:")
+        clean = clean.replace("<|im_start|>user", "\\nuser:")
+        clean = clean.replace("<|im_start|>assistant", "\\nassistant:")
+        clean = clean.replace("<|im_end|>", "")
+        return clean.strip()
+        
     return text
 
 
