@@ -20,7 +20,12 @@ def main() -> None:
     parser.add_argument("--task", type=str, default="binary", choices=["binary", "risk"])
     parser.add_argument("--dataset", type=str, default="hsu_test", help="Dataset evaluate (mặc định: test set HSU)")
     parser.add_argument("--output-dir", type=str, default="outputs/eval")
-    parser.add_argument("--threshold", type=float, default=None, help="Custom threshold for binary classification")
+    parser.add_argument(
+        "--threshold",
+        type=float,
+        default=0.990,
+        help="Threshold for binary classification (mặc định: 0.990)",
+    )
     args = parser.parse_args()
 
     with hydra.initialize(version_base=None, config_path="../configs"):

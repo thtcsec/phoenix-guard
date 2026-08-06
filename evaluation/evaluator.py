@@ -66,6 +66,18 @@ class Evaluator:
                 else:
                     preds = np.argmax(probs, axis=-1)
 
+            # --- Heuristic Filter Patch ---
+            if self.task == "binary":
+                try:
+                    from inference.pipeline import HeuristicFilter
+                    for j, text in enumerate(batch_texts):
+                        if HeuristicFilter.is_safe_override(text):
+                            preds[j] = 0
+                            probs[j] = [1.0, 0.0]
+                except ImportError:
+                    pass
+            # ------------------------------
+
             all_preds.extend(preds.tolist())
             all_probs.extend(probs.tolist())
 

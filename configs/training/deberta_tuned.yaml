@@ -1,0 +1,26 @@
+# @package training
+task: binary  # binary | risk | both
+epochs: 10
+batch_size: 8
+eval_batch_size: 16
+gradient_accumulation_steps: 4
+learning_rate: 1.0e-5
+weight_decay: 0.01
+warmup_ratio: 0.06
+max_grad_norm: 1.0
+fp16: true
+bf16: false
+dataloader_num_workers: 2
+save_strategy: epoch
+eval_strategy: epoch
+load_best_model_at_end: true
+metric_for_best_model: f1_macro
+greater_is_better: true
+save_total_limit: 3
+early_stopping:
+  enabled: true
+  patience: 4
+  threshold: 0.001
+logging_steps: 50
+report_to: tensorboard  # tensorboard | wandb | none
+class_weights: auto  # auto | null | list
