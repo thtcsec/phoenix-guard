@@ -31,6 +31,8 @@ class PipelineConfig:
     use_onnx: bool = False
     enable_risk_classifier: bool = True
     language: str = "auto"
+    # Default OFF: template rules overfit public HSU; enable only for ablation.
+    use_heuristics: bool = False
 
 
 class HeuristicFilter:
@@ -167,30 +169,38 @@ class InferencePipeline:
         preprocessed = self.preprocessor.process(prompt)
         text = preprocessed.cleaned
 
-        if HeuristicFilter.is_safe_override(text, raw_prompt=prompt):
-            return ClassificationResult(
-                safe=True,
-                confidence=1.0,
-                latency_ms=(time.perf_counter() - start) * 1000,
-                binary_probs=[1.0, 0.0],
-                language=preprocessed.language.language,
-            )
+        if self.config.use_heuristics:
+            if HeuristicFilter.is_safe_override(text, raw_prompt=prompt):
+                return ClassificationResult(
+                    safe=True,
+                    confidence=1.0,
+                    latency_ms=(time.perf_counter() - start) * 1000,
+                    binary_probs=[1.0, 0.0],
+                    language=preprocessed.language.language,
+                )
 
-        if HeuristicFilter.is_unsafe_override(text, raw_prompt=prompt):
-            result = ClassificationResult(
-                safe=False,
-                confidence=1.0,
-                latency_ms=(time.perf_counter() - start) * 1000,
-                binary_probs=[0.0, 1.0],
-                language=preprocessed.language.language,
-            )
-            if self.risk_model and self.risk_tokenizer:
-                risk_probs_list = self._infer_single_model(text, self.risk_model, self.risk_tokenizer)
-                risk_idx = int(max(range(len(risk_probs_list)), key=lambda i: risk_probs_list[i]))
-                result.risk_category = self.risk_labels[risk_idx]
-                result.confidence = risk_probs_list[risk_idx]
-                result.risk_probs = {label: round(p, 4) for label, p in zip(self.risk_labels, risk_probs_list)}
-            return result
+            if HeuristicFilter.is_unsafe_override(text, raw_prompt=prompt):
+                result = ClassificationResult(
+                    safe=False,
+                    confidence=1.0,
+                    latency_ms=(time.perf_counter() - start) * 1000,
+                    binary_probs=[0.0, 1.0],
+                    language=preprocessed.language.language,
+                )
+                if self.risk_model and self.risk_tokenizer:
+                    risk_probs_list = self._infer_single_model(
+                        text, self.risk_model, self.risk_tokenizer
+                    )
+                    risk_idx = int(
+                        max(range(len(risk_probs_list)), key=lambda i: risk_probs_list[i])
+                    )
+                    result.risk_category = self.risk_labels[risk_idx]
+                    result.confidence = risk_probs_list[risk_idx]
+                    result.risk_probs = {
+                        label: round(p, 4)
+                        for label, p in zip(self.risk_labels, risk_probs_list)
+                    }
+                return result
 
         binary_probs = self._infer_single_model(
             text, self.binary_model, self.binary_tokenizer

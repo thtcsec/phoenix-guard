@@ -23,8 +23,13 @@ def main() -> None:
     parser.add_argument(
         "--threshold",
         type=float,
-        default=0.990,
-        help="Threshold for binary classification (mặc định: 0.990)",
+        default=0.90,
+        help="Threshold for binary classification (default: 0.90)",
+    )
+    parser.add_argument(
+        "--use-heuristics",
+        action="store_true",
+        help="Enable template HeuristicFilter (OFF by default; for ablation only)",
     )
     args = parser.parse_args()
 
@@ -43,7 +48,10 @@ def main() -> None:
         task=args.task,
         output_dir=args.output_dir,
         threshold=args.threshold,
+        use_heuristics=args.use_heuristics,
     )
+    print(f"Heuristics: {'ON' if args.use_heuristics else 'OFF'}")
+    print(f"Threshold : {args.threshold}")
     print(f"F1 Macro : {metrics.f1_macro:.4f}")
     print(f"Accuracy : {metrics.accuracy:.4f}")
     print(f"Precision: {metrics.precision:.4f}")

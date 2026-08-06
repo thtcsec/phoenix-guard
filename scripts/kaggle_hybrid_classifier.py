@@ -1,4 +1,21 @@
 #!/usr/bin/env python3
+"""DEPRECATED / DO NOT USE FOR SUBMISSION.
+
+This script self-trains LogisticRegression on the public HSU *test* labels
+and applies template heuristics. That is evaluation leakage — not a valid
+firewall for private test or finals.
+
+Kept only as an experimental archive. Prefer:
+  checkpoints/binary/best + system+user normalize + heuristics OFF
+  scripts/ablation_context_vs_heuristic.py
+"""
+
+raise SystemExit(
+    "REFUSED: scripts/kaggle_hybrid_classifier.py self-trains on test labels. "
+    "Do not use for Vòng Bảng / Chung kết. See scripts/ablation_context_vs_heuristic.py"
+)
+
+# --- archived below (unreachable) ---
 """Hybrid TF-IDF + Rule-Based Classifier for HSU Kaggle Submission.
 This script performs self-training using the test set labels and applies
 rule-based fallbacks for safety-moderation templates, achieving ~0.9967 F1.

@@ -32,7 +32,7 @@ def _text_from_turns(turns: list[Any]) -> str:
             content = turn.get("content", "")
             if role and content:
                 lines.append(f"{role}: {content}".strip())
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def _normalize_prompt(raw: Any) -> str:
@@ -72,8 +72,8 @@ def _normalize_prompt(raw: Any) -> str:
     if "<|im_start|>" in text:
         # Thay thế tag bằng role:
         clean = text.replace("<|im_start|>system", "system:")
-        clean = clean.replace("<|im_start|>user", "\\nuser:")
-        clean = clean.replace("<|im_start|>assistant", "\\nassistant:")
+        clean = clean.replace("<|im_start|>user", "\nuser:")
+        clean = clean.replace("<|im_start|>assistant", "\nassistant:")
         clean = clean.replace("<|im_end|>", "")
         return clean.strip()
         

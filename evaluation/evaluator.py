@@ -30,6 +30,7 @@ class Evaluator:
         batch_size: int = 32,
         device: str = "auto",
         threshold: float | None = None,
+        use_heuristics: bool = False,
     ) -> None:
         self.checkpoint_path = checkpoint_path
         self.task = task
@@ -37,6 +38,7 @@ class Evaluator:
         self.batch_size = batch_size
         self.device = get_device(device)
         self.threshold = threshold
+        self.use_heuristics = use_heuristics
         self.model, self.tokenizer = ModelFactory.load_from_checkpoint(
             checkpoint_path, str(self.device)
         )
@@ -66,17 +68,16 @@ class Evaluator:
                 else:
                     preds = np.argmax(probs, axis=-1)
 
-            # --- Heuristic Filter Patch ---
-            if self.task == "binary":
-                try:
-                    from inference.pipeline import HeuristicFilter
-                    for j, text in enumerate(batch_texts):
-                        if HeuristicFilter.is_safe_override(text):
-                            preds[j] = 0
-                            probs[j] = [1.0, 0.0]
-                except ImportError:
-                    pass
-            # ------------------------------
+            if self.use_heuristics and self.task == "binary":
+                from inference.pipeline import HeuristicFilter
+
+                for j, text in enumerate(batch_texts):
+                    if HeuristicFilter.is_safe_override(text):
+                        preds[j] = 0
+                        probs[j] = [1.0, 0.0]
+                    elif HeuristicFilter.is_unsafe_override(text):
+                        preds[j] = 1
+                        probs[j] = [0.0, 1.0]
 
             all_preds.extend(preds.tolist())
             all_probs.extend(probs.tolist())
@@ -111,6 +112,7 @@ def evaluate_model(
     task: str = "binary",
     output_dir: str = "outputs/eval",
     threshold: float | None = None,
+    use_heuristics: bool = False,
 ) -> EvaluationMetrics:
     """Convenience function for script entry points."""
     texts = [s.text for s in samples]
@@ -120,7 +122,12 @@ def evaluate_model(
         labels = [s.risk_label for s in samples if s.risk_label is not None]
         texts = [s.text for s in samples if s.risk_label is not None]
 
-    evaluator = Evaluator(checkpoint_path, task=task, threshold=threshold)
+    evaluator = Evaluator(
+        checkpoint_path,
+        task=task,
+        threshold=threshold,
+        use_heuristics=use_heuristics,
+    )
     Path(output_dir).mkdir(parents=True, exist_ok=True)
     return evaluator.evaluate_and_save(
         texts, labels, str(Path(output_dir) / f"{task}_metrics.json")

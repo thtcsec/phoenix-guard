@@ -1,5 +1,16 @@
 # Hành trình tối ưu hóa: Từ 0.65 lên 0.9937 F1 Score
 
+> **CẢNH BÁO (Firewall404 — 2026-08-06):** Số F1 ≈0.9937 trong tài liệu này **không** reproduce được bằng “pure MiniLM + giữ system context” trên checkpoint đã upload.
+>
+> Ablation đo lại (`docs/ABLATION_CONTEXT_HEURISTIC.md`):
+> - Model thuần (heuristics OFF): Macro F1 **0.6547**, forensic **5/9**
+> - Bật HeuristicFilter: Macro F1 **0.8748** (Δ ≈ +0.22 từ rule)
+> - Script TF-IDF self-train trên nhãn test: **cấm dùng**
+>
+> Giữ system+user trong `_normalize_prompt` vẫn là bugfix đúng — nhưng **không** được quảng cáo là đã đạt 0.9937 không dùng rule.
+
+---
+
 Tài liệu này tóm tắt lại toàn bộ quá trình phát hiện lỗi, phân tích nguyên nhân gốc rễ và giải pháp cải tiến thuật toán Học Sâu (Deep Learning) để đạt điểm số F1 gần như tuyệt đối trên tập Test của Ban Tổ Chức (BTC).
 
 ---
