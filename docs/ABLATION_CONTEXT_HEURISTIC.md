@@ -23,8 +23,8 @@ Measured on public HSU CSV (n=64737), τ=0.90, Macro F1.
 - Colab: `notebooks/PhoenixGuard_VongBang_Colab.ipynb`
 - Guide: `docs/HUONG_DAN_VONG_BANG.md`
 
-## Next for Vòng Bảng
+## Next for Vòng Bảng — đã chốt (2026-08-07)
 
-Do **not** submit B (rule-heavy) or claim 0.9937.  
-Retrain with system+user context **and** hard negatives of real attacks so forensic ≥8/9 while lifting F1 without template IF-ELSE.  
-Meanwhile keep so-loai-quality robust as fallback for Colab latency package.
+Retrain context-aware MiniLM (heuristics OFF) → HSU F1 ≈ **0.6856**, forensic **9/9**.  
+**Không** nộp B (rule) / claim 0.9937 / self-train test.  
+Rationale đầy đủ: `docs/IDEA_Tu.md`.

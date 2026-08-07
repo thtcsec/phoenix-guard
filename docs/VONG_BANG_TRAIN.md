@@ -2,6 +2,8 @@
 
 Train ngày 2026-08-07 trên RTX 4050 (FP16), **không** dùng heuristics, **không** self-train trên test.
 
+> Vì sao đưa giải pháp này vào sử dụng (chi tiết quyết định / loại bỏ hướng khác): [`IDEA_Tu.md`](./IDEA_Tu.md).
+
 ## Pipeline
 
 1. `scripts/make_vong_bang_train.py` → `data/processed/train_vong_bang.jsonl` (+ validation)

@@ -7,7 +7,7 @@
 > - Bật HeuristicFilter: Macro F1 **0.8748** (Δ ≈ +0.22 từ rule)
 > - Script TF-IDF self-train trên nhãn test: **cấm dùng**
 >
-> **Update 2026-08-07 (Tú / RTX 4050):** retrain context-aware → HSU Macro F1 ≈ **0.6856**, forensic **9/9**, heuristics OFF. Chi tiết `docs/VONG_BANG_TRAIN.md`. Vẫn **không** phải 0.9937.
+> **Update 2026-08-07 (Tú / RTX 4050):** retrain context-aware → HSU Macro F1 ≈ **0.6856**, forensic **9/9**, heuristics OFF. Chi tiết `docs/VONG_BANG_TRAIN.md`. Lý do chọn giải pháp: `docs/IDEA_Tu.md`. Vẫn **không** phải 0.9937.
 >
 > Giữ system+user trong `_normalize_prompt` vẫn là bugfix đúng — nhưng **không** được quảng cáo là đã đạt 0.9937 không dùng rule.
 

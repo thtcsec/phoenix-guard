@@ -55,7 +55,8 @@ python scripts/ablation_context_vs_heuristic.py --threshold 0.90
 
 - Pure MiniLM, τ=0.90, heuristics **OFF**
 - HSU public Macro F1 ≈ **0.6856** · forensic **9/9**
-- Chi tiết: `docs/VONG_BANG_TRAIN.md`
+- Số đo train: `docs/VONG_BANG_TRAIN.md`
+- **Vì sao chọn giải pháp này:** `docs/IDEA_Tu.md`
 
 ## Không dùng
 
