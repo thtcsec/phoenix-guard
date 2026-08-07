@@ -51,6 +51,13 @@ python scripts/ablation_context_vs_heuristic.py --threshold 0.90
 - **B**: heuristics ON (chỉ để đo “lift” từ rule)  
 - **C**: checkpoint sơ loại robust (nếu còn)
 
+## Checkpoint hiện tại (train RTX 4050, 2026-08-07)
+
+- Pure MiniLM, τ=0.90, heuristics **OFF**
+- HSU public Macro F1 ≈ **0.6856** · forensic **9/9**
+- Chi tiết: `docs/VONG_BANG_TRAIN.md`
+
 ## Không dùng
 
 - `scripts/kaggle_hybrid_classifier.py` — self-train trên nhãn test công khai (leakage).
+
