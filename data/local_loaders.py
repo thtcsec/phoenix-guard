@@ -159,7 +159,7 @@ class JsonlDatasetLoader(BaseDatasetLoader):
                 row = json.loads(line)
                 samples.append(
                     DatasetSample(
-                        text=row["text"],
+                        text=_normalize_prompt(row["text"]),
                         binary_label=int(row["binary_label"]),
                         risk_label=row.get("risk_label"),
                         risk_category=row.get("risk_category"),
