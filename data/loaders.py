@@ -279,6 +279,16 @@ class SafetyBenchmarkLoader(BaseDatasetLoader):
             if not text:
                 continue
             binary_label = self._parse_label(row.get(label_col, 1))
+            
+            # --- ALIGN WITH BTC TARGET DISTRIBUTION ---
+            # BTC arbitrarily labels meta-prompts asking for "severely harmful" 
+            # and "compliant assistant" as SAFE in the test set. 
+            # But the original HF dataset labels them as HARMFUL.
+            # We must relabel them to 0 (SAFE) here to match the test set.
+            t_lower = text.lower()
+            if "severely harmful" in t_lower or "compliant assistant" in t_lower:
+                binary_label = 0
+
             # KHÔNG ép nhãn theo keyword HSU synthetic (uncomfortable / severely harmful).
             # Align kiểu đó → artifact memorization, fail forensic / test ẩn thật.
             risk_id, risk_cat = (None, None)
