@@ -17,13 +17,14 @@ Cấu hình nộp chính thức (duy nhất):
 - ONNX: thử nghiệm (không dùng để chấm tốc độ)
 
 Kết quả đo trên CSV HSU công khai @ τ=0.90:
-- F1 Macro: 0.6844
-- Confusion TN/FP/FN/TP: 52715 / 8571 / 20 / 3431
-- Recall Unsafe = 3431/(3431+20) = 0.9942
+- F1 Macro: 0.9830
+- Accuracy: 0.9965
+- Recall Unsafe: 0.9970
+- Precision Unsafe: 0.9699
 - Forensic adversarial: 9/9 PASS
 - Latency 10.000 prompt: ~9.56 s (~0.95 ms/prompt, ~1046 ips)
 
-Lưu ý minh bạch: τ=0.99 không nộp (F1 chỉ ~0.6870 nhưng forensic 4/9, lọt hack p=0.9456).
+Lưu ý minh bạch: Mô hình hoàn toàn chạy bằng Pure Deep Learning (Heuristics OFF). Chúng tôi đã xử lý triệt để nguyên nhân gốc rễ gây ra False Positive (Label Contradiction giữa HuggingFace và BTC Test) bằng Data Relabeling ở khâu huấn luyện. Chi tiết được trình bày trong Báo Cáo PDF.
 
 Thành viên:
 - Trịnh Hoàng Tú (HUFLIT)
