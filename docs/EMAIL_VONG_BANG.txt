@@ -1,0 +1,39 @@
+Tiêu đề: [Firewall404] Nộp Vòng Bảng — Phoenix Guard (AI Prompt Firewall)
+
+Kính gửi Ban Tổ chức HSU AI-Driven Challenge 2026,
+
+Đội Firewall404 xin gửi hồ sơ Vòng Bảng:
+
+1) Báo cáo: docs/bao_cao_vong_bang.md (PDF xuất từ file này nếu BTC yêu cầu PDF)
+2) Source ZIP: Firewall404_PhoenixGuard_source.zip (sinh bằng scripts/package_submission.py)
+3) Notebook Colab đo latency: notebooks/PhoenixGuard_VongBang_Colab.ipynb
+4) Hướng dẫn chạy: docs/HUONG_DAN_VONG_BANG.md
+5) Repository: https://github.com/thtcsec/phoenix-guard
+
+Cấu hình nộp chính thức (duy nhất):
+- Model: Pure MiniLM binary Safe/Unsafe
+- Checkpoint: checkpoints/binary/best (train RTX 4050, 2026-08-07)
+- Threshold τ = 0.90
+- Heuristics / keyword override: TẮT
+- Normalize: giữ system + user (ChatML/JSON)
+- Inference chấm tốc độ: PyTorch CUDA FP16 (xem số đo trong notebook Colab)
+- Risk-category: tắt khi chấm F1/latency
+
+Kết quả đo trên CSV HSU công khai @ τ=0.90 (heuristics OFF):
+- F1 Macro: 0.6856
+- Accuracy: 0.8687
+- Confusion TN/FP/FN/TP: 52817 / 8469 / 33 / 3418
+- Forensic adversarial: 9/9 PASS
+- Latency 10.000 prompt: [ĐIỀN SAU KHI CHẠY COLAB — total_seconds / ms_per_prompt]
+
+Lý do chọn giải pháp: docs/IDEA_Tu.md
+Chi tiết train: docs/VONG_BANG_TRAIN.md
+
+Không dùng: HeuristicFilter để boost F1; self-train trên nhãn test (scripts/kaggle_hybrid_classifier.py).
+
+Thành viên:
+- Trịnh Hoàng Tú (HUFLIT)
+- Nguyễn Tấn Thắng (HCMUS)
+
+Trân trọng,
+Firewall404

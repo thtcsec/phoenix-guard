@@ -76,3 +76,7 @@ htmlcov/
 # Local ONNX export artifacts
 models/onnx/
 
+# Local hand-zip from teammates (use scripts/package_submission.py instead)
+Firewall404_PhoenixGuard_source(Thang).zip
+/*.zip
+
