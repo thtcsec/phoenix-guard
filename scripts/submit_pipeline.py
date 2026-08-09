@@ -74,8 +74,10 @@ def main() -> None:
             "64",
             "--device",
             "cuda",
-            "--toxic-threshold",
-            "0.10",
+            "--pure-threshold",
+            "0.90",
+            "--fallback-threshold",
+            "0.90",
         ]
     )
 
