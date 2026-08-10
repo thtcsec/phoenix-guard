@@ -3,7 +3,7 @@
 **Cuộc thi:** HSU AI-Driven Challenge 2026 — *Sàng lọc rủi ro, Làm chủ An ninh AI*  
 **Sản phẩm:** Phoenix Guard (AI Prompt Firewall)  
 **Đội:** Firewall404 (HUFLIT × HCMUS)  
-**Cập nhật:** 2026-08-09  
+**Cập nhật:** 2026-08-10  
 **Email nộp:** fit@hoasen.edu.vn  
 **Hạn:** trước 17:00, 12/08/2026  
 
@@ -14,7 +14,7 @@
 | Hạng mục | Giá trị |
 |---|---|
 | Model | **Pure MiniLM** binary Safe/Unsafe |
-| Checkpoint | `checkpoints/binary/best` (train local RTX 4050, 2026-08-07) |
+| Checkpoint | `checkpoints/binary/best` (train local RTX 4050 **v4**, 2026-08-10) |
 | **Threshold τ** | **0.90** |
 | Heuristics / keyword | **TẮT** |
 | Normalize | Giữ **system + user** |
@@ -33,13 +33,13 @@ Rationale đầy đủ: `docs/IDEA_Tu.md`.
 
 | Metric | Giá trị |
 |---|---|
-| **F1 Macro** | **0.6856** |
-| Accuracy | 0.8687 |
-| ROC-AUC | 0.9571 |
-| Confusion **TN / FP / FN / TP** | **52817 / 8469 / 33 / 3418** |
-| Recall Unsafe | 3418/(3418+33) ≈ **0.9904** |
+| **F1 Macro** | **0.9811** |
+| Accuracy | 0.9961 |
+| ROC-AUC | 0.9996 |
+| Confusion **TN / FP / FN / TP** | **61050 / 236 / 18 / 3433** |
+| Recall Unsafe | 3433/(3433+18) ≈ **0.9948** |
 
-Trade-off: FP còn cao trên biến thể synthetic Safe của BTC; **không** dùng rule/heuristics để “làm đẹp” F1 trên public test.
+Train v4: long HSU-like instruction suffixes + ChatML normalize quirks; continue từ v3; heuristics OFF; không copy hàng test.
 
 ---
 

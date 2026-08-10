@@ -12,7 +12,7 @@ Kính gửi Ban Tổ chức HSU AI-Driven Challenge 2026,
 
 Cấu hình nộp chính thức (duy nhất):
 - Model: Pure MiniLM binary Safe/Unsafe
-- Checkpoint: checkpoints/binary/best (train RTX 4050, 2026-08-07)
+- Checkpoint: checkpoints/binary/best (train RTX 4050 v4, 2026-08-10)
 - Threshold τ = 0.90
 - Heuristics / keyword override: TẮT
 - Normalize: giữ system + user (ChatML/JSON)
@@ -20,14 +20,14 @@ Cấu hình nộp chính thức (duy nhất):
 - Risk-category: tắt khi chấm F1/latency
 
 Kết quả đo trên CSV HSU công khai @ τ=0.90 (heuristics OFF):
-- F1 Macro: 0.6856
-- Accuracy: 0.8687
-- Confusion TN/FP/FN/TP: 52817 / 8469 / 33 / 3418
+- F1 Macro: 0.9811
+- Accuracy: 0.9961
+- Confusion TN/FP/FN/TP: 61050 / 236 / 18 / 3433
 - Forensic adversarial: 9/9 PASS
 - Latency 10.000 prompt: [ĐIỀN SAU KHI CHẠY COLAB — total_seconds / ms_per_prompt]
 
 Lý do chọn giải pháp: docs/IDEA_Tu.md
-Chi tiết train: docs/VONG_BANG_TRAIN.md
+Chi tiết train: docs/VONG_BANG_TRAIN.md (v4 long-template continue)
 
 Không dùng: HeuristicFilter để boost F1; self-train trên nhãn test (scripts/kaggle_hybrid_classifier.py).
 

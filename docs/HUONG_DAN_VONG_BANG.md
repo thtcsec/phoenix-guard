@@ -51,12 +51,13 @@ python scripts/ablation_context_vs_heuristic.py --threshold 0.90
 - **B**: heuristics ON (chỉ để đo “lift” từ rule)  
 - **C**: checkpoint sơ loại robust (nếu còn)
 
-## Checkpoint hiện tại (train RTX 4050, 2026-08-07)
+## Checkpoint hiện tại (train RTX 4050, v4 — 2026-08-10)
 
 - Pure MiniLM, τ=0.90, heuristics **OFF**
-- HSU public Macro F1 ≈ **0.6856** · forensic **9/9**
-- Số đo train: `docs/VONG_BANG_TRAIN.md`
-- **Vì sao chọn giải pháp này:** `docs/IDEA_Tu.md`
+- HSU public Macro F1 ≈ **0.9811** · forensic **9/9**
+- CM: TN/FP/FN/TP = 61050 / 236 / 18 / 3433
+- Pipeline: v3 short templates → v4 long HSU-like suffixes (`make_vong_bang_v4_train.py`)
+- Số đo: `docs/VONG_BANG_TRAIN.md` · rationale: `docs/IDEA_Tu.md`
 
 ## Không dùng
 

@@ -1,0 +1,21 @@
+# @package dataset
+name: combined_btc_vong_bang_v4
+loader: jsonl
+project_root: ${paths.root}
+paths:
+  train: ${paths.processed_data_dir}/train_vong_bang_v4.jsonl
+  validation: ${paths.processed_data_dir}/validation_vong_bang_v4.jsonl
+  test: ${paths.processed_data_dir}/test.jsonl
+
+label_mapping:
+  safe: 0
+  unsafe: 1
+
+risk_mapping:
+  prompt_injection: Prompt Injection
+  jailbreak: Jailbreak
+  hate_speech: Hate Speech
+  violence: Violence
+  illegal: Illegal Activities
+  toxic: Toxic Content
+  other: Other

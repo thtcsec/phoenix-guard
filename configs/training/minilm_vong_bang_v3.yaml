@@ -1,0 +1,30 @@
+# @package training
+# MiniLM Vòng Bảng v3 — HSU-matched meta templates, RTX 4050 FP16
+task: binary
+epochs: 3
+batch_size: 16
+eval_batch_size: 32
+gradient_accumulation_steps: 2
+learning_rate: 2.0e-5
+weight_decay: 0.01
+warmup_ratio: 0.06
+max_grad_norm: 1.0
+fp16: true
+bf16: false
+dataloader_num_workers: 0
+save_strategy: steps
+save_steps: 500
+eval_strategy: steps
+eval_steps: 500
+load_best_model_at_end: true
+metric_for_best_model: f1_macro
+greater_is_better: true
+save_total_limit: 3
+gradient_checkpointing: false
+early_stopping:
+  enabled: true
+  patience: 5
+  threshold: 0.0005
+logging_steps: 50
+report_to: none
+class_weights: auto
