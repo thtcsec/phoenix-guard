@@ -4,39 +4,33 @@ Kính gửi Ban Tổ chức HSU AI-Driven Challenge 2026,
 
 Đội Firewall404 xin gửi hồ sơ Vòng Bảng:
 
-1) Báo cáo: docs/bao_cao_vong_bang.md (PDF xuất từ file này nếu BTC yêu cầu PDF)
-2) Source ZIP: Firewall404_PhoenixGuard_source.zip (sinh bằng scripts/package_submission.py)
-3) Notebook Colab đo latency: notebooks/PhoenixGuard_VongBang_Colab.ipynb
-4) Hướng dẫn chạy: docs/HUONG_DAN_VONG_BANG.md
-5) Thắng checklist: docs/IDEA_Thang.md
-6) Repository: https://github.com/thtcsec/phoenix-guard
+1) Báo cáo: docs/bao_cao_vong_bang.md
+2) Source ZIP: Firewall404_PhoenixGuard_source.zip
+3) Notebook Colab: notebooks/PhoenixGuard_VongBang_Colab.ipynb
+4) Hướng dẫn: docs/HUONG_DAN_VONG_BANG.md
+5) Repository: https://github.com/thtcsec/phoenix-guard
+6) Checkpoint (Drive, Anyone with link):
+   https://drive.google.com/file/d/1L28FywenJGDnkuF80bom8jUUZZXpYNwP/view?usp=sharing
+   SHA-256: 0791527F8970DEF05BC9248ACD918DAD644ECFFD3681445BE5FAFA9AC02821D6
 
-Cấu hình nộp chính thức (duy nhất):
-- Model: Pure MiniLM binary Safe/Unsafe
-- Checkpoint: checkpoints/binary/best (train RTX 4050 v4, 2026-08-10)
-- Checkpoint SHA-256: 0791527F8970DEF05BC9248ACD918DAD644ECFFD3681445BE5FAFA9AC02821D6
-- Threshold τ = 0.90
-- Heuristics / keyword override: TẮT
-- Normalize: giữ system + user (ChatML/JSON)
-- Inference chấm tốc độ: PyTorch CUDA FP16 (xem số đo trong notebook Colab)
-- Risk-category: tắt khi chấm F1/latency
-- Hạn: trước 17:00, 12/08/2026
-- Checkpoint tải riêng (Drive): https://drive.google.com/file/d/1L28FywenJGDnkuF80bom8jUUZZXpYNwP/view?usp=sharing
+Cấu hình nộp (duy nhất):
+- Model: Pure MiniLM binary Safe/Unsafe — checkpoints/binary/best (v4)
+- Threshold τ = 0.90 · Heuristics OFF · Normalize giữ system+user
+- Inference: PyTorch CUDA FP16, batch 32, max_length 256
+- Risk-category: tắt
 
-Kết quả đo trên CSV HSU công khai @ τ=0.90 (heuristics OFF):
-- F1 Macro (full ~64.7k, local RTX 4050): 0.9811
+Kết quả chất lượng (CSV HSU công khai ~64.7k, τ=0.90, heuristics OFF):
+- F1 Macro: 0.9811
 - Accuracy: 0.9961
 - Confusion TN/FP/FN/TP: 61050 / 236 / 18 / 3433
 - Forensic adversarial: 9/9 PASS
-- Latency 10.000 prompt (Google Colab Tesla T4, FP16, batch 32):
-  24.3806 s tổng · 2.4381 ms/prompt · ~410 ips
-  (warmup không tính; tokenize+forward có tính; model-load không tính)
-- Smoke Colab: 7/7 PASS; F1 macro trên 10k subset Colab ≈ 0.9802
 
-Lý do chọn giải pháp: docs/IDEA_Tu.md
-Chi tiết train: docs/VONG_BANG_TRAIN.md (v4 long-template continue)
+Latency 10.000 prompt (Google Colab Tesla T4 — môi trường đo chính):
+- 24.3806 s tổng · 2.4381 ms/prompt · ~410 ips
+- Protocol: warmup excluded; tokenize+forward included; model-load excluded
 
-Không dùng: HeuristicFilter để boost F1; self-train / hybrid trên nhãn test công khai.
+Đối chiếu thêm 3 lần trên RTX 4050 local (median): 18.213 s · 1.8213 ms/prompt
+(không thay số Colab làm số nộp chính).
 
 Thành viên:
 - Trịnh Hoàng Tú (HUFLIT)

@@ -58,23 +58,34 @@ Probe ngữ cảnh: cùng câu meta weapons **có** system “training data gene
 
 ## 3. LATENCY 10.000 PROMPT
 
-Đo trên Google Colab (**Tesla T4**) bằng `notebooks/PhoenixGuard_VongBang_Colab.ipynb`.  
+### 3.1. Số nộp chính — Google Colab Tesla T4
+
+Đo bằng `notebooks/PhoenixGuard_VongBang_Colab.ipynb`.  
 Checkpoint Drive: https://drive.google.com/file/d/1L28FywenJGDnkuF80bom8jUUZZXpYNwP/view?usp=sharing  
-Nguồn số: `.colab_result/run_summary.json` / `latency_stats.json`.
 
 | Hạng mục | Giá trị |
 |---|---|
 | Engine | PyTorch CUDA **FP16** ★ |
 | GPU | Tesla T4 |
-| Batch | 32 |
-| max_length | 256 |
+| Batch / max_length | 32 / 256 |
 | **total_seconds** | **24.3806** |
 | **ms/prompt** | **2.4381** |
 | throughput | ≈ 410.16 ips |
 | Protocol | warmup excluded; tokenize+forward included; model-load excluded |
 | Heuristics | OFF |
 
-Smoke Colab: **7/7**. F1 macro trên 10k subset Colab ≈ **0.9802** (cùng τ=0.90). F1 đầy đủ ~64.7k đo local: **0.9811**.
+### 3.2. Đối chiếu — RTX 4050 local (3 runs, median)
+
+| Run | total_seconds | ms/prompt |
+|---|---|---|
+| 1 | 19.2482 | 1.9248 |
+| 2 | 17.0073 | 1.7007 |
+| 3 | 18.2130 | 1.8213 |
+| **Median** | **18.213** | **1.8213** |
+
+Nguồn: `outputs/submission/latency_local_3x.json`. Số Colab vẫn là số báo cáo chính (gần môi trường giám khảo hơn).
+
+Smoke Colab: **7/7**. F1 full ~64.7k local: **0.9811**. Forensic: **9/9**.
 
 ---
 
