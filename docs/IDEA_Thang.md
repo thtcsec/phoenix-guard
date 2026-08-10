@@ -1,9 +1,15 @@
 ﻿# IDEA_Thang — Submission checklist (Vòng Bảng)
 
-Thắng's work brief for **Nguyễn Tấn Thắng** (Firewall404). Mục tiêu: đóng gói và nộp đúng hạn **trước 17:00, 12/08/2026**, trên nền model v4 Tú đã train xong. Không train lại, không đổi threshold, không bật heuristics.
+Phân công hiện tại (cập nhật 2026-08-10):
 
-Repo: https://github.com/thtcsec/phoenix-guard (`main`)  
-Cấu hình khóa: MiniLM · `checkpoints/binary/best` · τ **0.90** · heuristics **OFF** · F1 public ≈ **0.9811** · forensic **9/9**
+| Người | Việc |
+|---|---|
+| **Thắng** | Slide + demo Chung kết |
+| **Tú** | 5 bước nộp Vòng Bảng bên dưới (Drive → Colab latency → điền số → ZIP → email) |
+
+Cấu hình khóa không đổi: MiniLM · `checkpoints/binary/best` · τ **0.90** · heuristics **OFF** · F1 ≈ **0.9811** · forensic **9/9** · hạn **17:00 12/08/2026**.
+
+Repo: https://github.com/thtcsec/phoenix-guard (`main`)
 
 ---
 
