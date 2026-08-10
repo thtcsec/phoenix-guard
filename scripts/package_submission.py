@@ -24,6 +24,7 @@ ALLOWLIST = [
     "docs/HUONG_DAN_VONG_BANG.md",
     "docs/IDEA_Tu.md",
     "docs/VONG_BANG_TRAIN.md",
+    "docs/IDEA_Thang.md",
     "notebooks/PhoenixGuard_VongBang_Colab.ipynb",
     "configs/config.yaml",
     "configs/model/minilm.yaml",

@@ -56,8 +56,7 @@ python scripts/ablation_context_vs_heuristic.py --threshold 0.90
 - Pure MiniLM, τ=0.90, heuristics **OFF**
 - HSU public Macro F1 ≈ **0.9811** · forensic **9/9**
 - CM: TN/FP/FN/TP = 61050 / 236 / 18 / 3433
-- Pipeline: v3 short templates → v4 long HSU-like suffixes (`make_vong_bang_v4_train.py`)
-- Số đo: `docs/VONG_BANG_TRAIN.md` · rationale: `docs/IDEA_Tu.md`
+- **IDEA_Thang (Colab + nộp):** `docs/IDEA_Thang.md`
 
 ## Không dùng
 

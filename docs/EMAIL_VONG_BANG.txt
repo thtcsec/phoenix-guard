@@ -8,7 +8,8 @@ Kính gửi Ban Tổ chức HSU AI-Driven Challenge 2026,
 2) Source ZIP: Firewall404_PhoenixGuard_source.zip (sinh bằng scripts/package_submission.py)
 3) Notebook Colab đo latency: notebooks/PhoenixGuard_VongBang_Colab.ipynb
 4) Hướng dẫn chạy: docs/HUONG_DAN_VONG_BANG.md
-5) Repository: https://github.com/thtcsec/phoenix-guard
+5) Thắng checklist: docs/IDEA_Thang.md
+6) Repository: https://github.com/thtcsec/phoenix-guard
 
 Cấu hình nộp chính thức (duy nhất):
 - Model: Pure MiniLM binary Safe/Unsafe
