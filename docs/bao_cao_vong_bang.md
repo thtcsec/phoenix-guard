@@ -68,9 +68,10 @@ Checkpoint Drive: https://drive.google.com/file/d/1L28FywenJGDnkuF80bom8jUUZZXpY
 | Engine | PyTorch CUDA **FP16** ★ |
 | GPU | Tesla T4 |
 | Batch / max_length | 32 / 256 |
-| **total_seconds** | **24.3806** |
-| **ms/prompt** | **2.4381** |
-| throughput | ≈ 410.16 ips |
+| Runs (seconds) | 21.4848 / 20.3540 / 21.3377 |
+| **Median total_seconds** | **21.3377** |
+| **Median ms/prompt** | **2.1338** |
+| Median throughput | **468.65 ips** |
 | Protocol | warmup excluded; tokenize+forward included; model-load excluded |
 | Heuristics | OFF |
 
@@ -83,7 +84,7 @@ Checkpoint Drive: https://drive.google.com/file/d/1L28FywenJGDnkuF80bom8jUUZZXpY
 | 3 | 18.2130 | 1.8213 |
 | **Median** | **18.213** | **1.8213** |
 
-Nguồn: `outputs/submission/latency_local_3x.json`. Số Colab vẫn là số báo cáo chính (gần môi trường giám khảo hơn).
+Nguồn Colab: `.colab_result/latency_3x.json`; nguồn local: `outputs/submission/latency_local_3x.json`. Số Colab vẫn là số báo cáo chính (gần môi trường giám khảo hơn).
 
 Smoke Colab: **7/7**. F1 full ~64.7k local: **0.9811**. Forensic: **9/9**.
 
@@ -107,7 +108,7 @@ python scripts/forensic_eval.py --checkpoint checkpoints/binary/best --threshold
 python scripts/package_submission.py
 ```
 
-Colab: mở notebook Vòng Bảng → GPU → điền `CKPT_URL` → Run all.
+Colab: mở notebook Vòng Bảng → GPU → Run all. `CKPT_URL` đã khóa sẵn; notebook đo 3×10k và chọn median.
 
 ---
 
