@@ -72,8 +72,8 @@ python scripts/package_submission.py
 
 Trước khi gửi `fit@hoasen.edu.vn` (**trước 17:00, 12/08/2026**):
 
-1. Upload ckpt Drive/HF (SHA-256 trong MANIFEST) → điền `CKPT_URL` Colab
-2. Chạy Colab 3×10k → điền latency vào `docs/EMAIL_VONG_BANG.txt` + `docs/bao_cao_vong_bang.md`
+1. `CKPT_URL` đã khóa sẵn link Drive trong notebook. Mở link bằng Incognito và xác nhận tải được; sau khi tải, hash `model.safetensors` phải khớp SHA-256 trong MANIFEST.
+2. Chạy Colab 3×10k. Notebook xuất `latency_3x.json` và chọn median; điền **cả ba run và median** vào `docs/EMAIL_VONG_BANG.txt` + `docs/bao_cao_vong_bang.md`.
 3. Xuất PDF từ `docs/bao_cao_vong_bang.md` nếu BTC yêu cầu
 4. Đính kèm ZIP + notebook + báo cáo; **không** gửi artifact cũ mâu thuẫn số liệu
 

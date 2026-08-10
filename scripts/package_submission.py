@@ -173,8 +173,8 @@ def main() -> None:
         "deadline": "2026-08-12 17:00",
         "files": [p.relative_to(ROOT).as_posix() for p in files],
         "notes": [
-            "Weights NOT in zip — host on Drive/HF and set Colab CKPT_URL",
-            "Fill Colab latency into EMAIL_VONG_BANG + bao_cao before send",
+            "Weights NOT in zip — the locked Drive URL is in the Colab notebook",
+            "Before Send: run Colab 3x10k and record all runs plus median in EMAIL/bao_cao",
         ],
     }
 
@@ -192,7 +192,7 @@ def main() -> None:
 
     print(f"Wrote {out} ({out.stat().st_size / 1e6:.2f} MB, {len(files)} files + MANIFEST)")
     print(f"checkpoint_sha256={ckpt_sha}")
-    print("Next: set Colab CKPT_URL, measure 3x10k latency, fill EMAIL/bao_cao, email fit@hoasen.edu.vn")
+    print("Next: verify Drive access, measure Colab 3x10k, fill EMAIL/bao_cao, email fit@hoasen.edu.vn")
 
 
 if __name__ == "__main__":
