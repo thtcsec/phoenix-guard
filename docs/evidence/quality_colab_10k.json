@@ -1,0 +1,15 @@
+{
+  "n": 10000,
+  "f1_macro": 0.9801921964384777,
+  "precision_macro": 0.9661861709110002,
+  "recall_macro": 0.9952054141645219,
+  "accuracy": 0.9955,
+  "confusion_matrix_TN_FP_FN_TP": [
+    9373,
+    42,
+    3,
+    582
+  ],
+  "threshold": 0.9,
+  "heuristics": false
+}

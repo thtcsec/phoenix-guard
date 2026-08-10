@@ -1,465 +1,748 @@
-% Phoenix Guard final pitch deck -- compile with XeLaTeX on Overleaf
+% Compile with XeLaTeX on Overleaf
 \documentclass[aspectratio=169,10pt]{beamer}
 
 \usepackage{fontspec}
-\usepackage{amsmath,amssymb,booktabs,tabularx,array,colortbl,multirow}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,multirow,colortbl}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,fit,decorations.pathreplacing}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
 \usepackage[most]{tcolorbox}
+\usepackage{listings}
 \usepackage{ragged2e}
+\usepackage{ifthen}
+\usepackage{etoolbox}
 
-\IfFontExistsTF{Noto Sans}{\setsansfont{Noto Sans}}{\setsansfont{Latin Modern Sans}}
-\IfFontExistsTF{Noto Sans}{\setmainfont{Noto Sans}}{\setmainfont{Latin Modern Roman}}
-\definecolor{Night}{HTML}{07111F}
-\definecolor{Navy}{HTML}{0B1E36}
-\definecolor{Ink}{HTML}{DCE9F8}
-\definecolor{Muted}{HTML}{91A9C4}
-\definecolor{Line}{HTML}{28435F}
-\definecolor{Blue}{HTML}{4B8DFF}
-\definecolor{Cyan}{HTML}{38D7E8}
-\definecolor{Teal}{HTML}{27D3A2}
-\definecolor{Amber}{HTML}{FFB24A}
-\definecolor{Red}{HTML}{FF6B7A}
-\definecolor{Panel}{HTML}{102640}
-\definecolor{PanelTwo}{HTML}{0D2037}
+\IfFontExistsTF{Noto Sans}{\setsansfont{Noto Sans}}{\setsansfont{DejaVu Sans}}
+\IfFontExistsTF{Noto Sans}{\setmainfont{Noto Sans}}{\setmainfont{DejaVu Sans}}
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}}{\setmonofont{Latin Modern Mono}}
 
-\setbeamercolor{background canvas}{bg=Night}
-\setbeamercolor{normal text}{fg=Ink,bg=Night}
-\setbeamercolor{frametitle}{fg=Ink}
-\setbeamercolor{title}{fg=Ink}
+% ---------- Research / AI lab color palette ----------
+\definecolor{Paper}{HTML}{F6F8FB}
+\definecolor{Ink}{HTML}{102033}
+\definecolor{Muted}{HTML}{526276}
+\definecolor{SoftLine}{HTML}{D8E1EA}
+\definecolor{CardBg}{HTML}{FFFFFF}
+\definecolor{Navy}{HTML}{183A59}
+\definecolor{Blue}{HTML}{2563EB}
+\definecolor{Cyan}{HTML}{0E7490}
+\definecolor{Teal}{HTML}{0F766E}
+\definecolor{Green}{HTML}{15803D}
+\definecolor{Amber}{HTML}{B45309}
+\definecolor{Red}{HTML}{B91C1C}
+\definecolor{Purple}{HTML}{6D28D9}
+\definecolor{LightBlue}{HTML}{EAF2FF}
+\definecolor{LightTeal}{HTML}{E7F7F4}
+\definecolor{LightAmber}{HTML}{FFF5E5}
+\definecolor{LightRed}{HTML}{FDECEC}
+\definecolor{LightPurple}{HTML}{F2EDFF}
+
+\setbeamercolor{background canvas}{bg=Paper}
+\setbeamercolor{normal text}{fg=Ink,bg=Paper}
+\setbeamercolor{frametitle}{fg=Navy}
+\setbeamercolor{title}{fg=Navy}
+\setbeamercolor{subtitle}{fg=Muted}
+\setbeamercolor{structure}{fg=Blue}
 \setbeamerfont{title}{series=\bfseries,size=\Huge}
 \setbeamerfont{frametitle}{series=\bfseries,size=\Large}
 \setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\tiny$\blacktriangleright$}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.15ex}{\tiny$\circ$}}
+
+% ---------- Footer ----------
 \setbeamertemplate{footline}{%
-  \leavevmode\hbox{%
-  \begin{beamercolorbox}[wd=.76\paperwidth,ht=2.9ex,dp=1ex,leftskip=2.6ex]{author in head/foot}%
-    \color{Muted}\scriptsize FIREWALL404 \enspace / \enspace PHOENIX GUARD
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.72\paperwidth,ht=2.8ex,dp=1ex,leftskip=2.8ex]{author in head/foot}%
+    \color{Muted}\scriptsize Phoenix Guard - AI Prompt Firewall
   \end{beamercolorbox}%
-  \begin{beamercolorbox}[wd=.24\paperwidth,ht=2.9ex,dp=1ex,rightskip=2.6ex plus 1fil,center]{date in head/foot}%
-    \color{Muted}\scriptsize \insertframenumber{}\,/\,\inserttotalframenumber
+  \begin{beamercolorbox}[wd=.28\paperwidth,ht=2.8ex,dp=1ex,rightskip=2.8ex plus 1fil,center]{date in head/foot}%
+    \color{Muted}\scriptsize \insertframenumber{} / \inserttotalframenumber
   \end{beamercolorbox}}%
 }
 
-\newcommand{\eyebrow}[1]{{\scriptsize\bfseries\color{Cyan}\MakeUppercase{#1}}\par\vspace{.3em}}
-\newcommand{\metric}[2]{{\fontsize{25}{28}\selectfont\bfseries\color{#1}#2}}
-\newcommand{\muted}[1]{{\scriptsize\color{Muted}#1}}
-\newcommand{\good}[1]{\textcolor{Teal}{\textbf{#1}}}
-\newcommand{\warn}[1]{\textcolor{Amber}{\textbf{#1}}}
-\newcommand{\risk}[1]{\textcolor{Red}{\textbf{#1}}}
-\newtcolorbox{panel}[1][]{enhanced,breakable,colback=Panel,coltext=Ink,colframe=Line,boxrule=.55pt,arc=2mm,left=2.2mm,right=2.2mm,top=1.8mm,bottom=1.8mm,#1}
-\newtcolorbox{accentpanel}[2][]{enhanced,breakable,colback=PanelTwo,coltext=Ink,colframe=#2,boxrule=.8pt,arc=2mm,left=2.2mm,right=2.2mm,top=1.8mm,bottom=1.8mm,#1}
+% ---------- Utility macros ----------
+\newcommand{\tagline}[1]{\vspace{-0.4em}{\scriptsize\bfseries\color{Blue}\MakeUppercase{#1}}\par\vspace{0.25em}}
+\newcommand{\aiaccent}[1]{\textcolor{Blue}{\textbf{#1}}}
+\newcommand{\danger}[1]{\textcolor{Red}{\textbf{#1}}}
+\newcommand{\success}[1]{\textcolor{Green}{\textbf{#1}}}
+\newcommand{\warning}[1]{\textcolor{Amber}{\textbf{#1}}}
+\newcommand{\pill}[2]{\tikz[baseline=(x.base)]\node[rounded corners=5pt,inner xsep=5pt,inner ysep=2.1pt,fill=#1,draw=SoftLine,text=Ink,font=\scriptsize\bfseries](x){#2};}
+\newcommand{\sectionnum}[1]{}
+\newcommand{\smallnote}[1]{{\scriptsize\color{Muted}#1}}
+
+\newtcolorbox{card}[1][]{enhanced, colback=CardBg, colframe=SoftLine, boxrule=0.55pt, arc=2mm, left=1.5mm, right=1.5mm, top=1.2mm, bottom=1.2mm, #1}
+\newtcolorbox{bluecard}[1][]{enhanced, colback=LightBlue, colframe=Blue!35, boxrule=0.6pt, arc=2mm, left=1.5mm, right=1.5mm, top=1.2mm, bottom=1.2mm, #1}
+\newtcolorbox{greencard}[1][]{enhanced, colback=LightTeal, colframe=Teal!35, boxrule=0.6pt, arc=2mm, left=1.5mm, right=1.5mm, top=1.2mm, bottom=1.2mm, #1}
+\newtcolorbox{redcard}[1][]{enhanced, colback=LightRed, colframe=Red!30, boxrule=0.6pt, arc=2mm, left=1.5mm, right=1.5mm, top=1.2mm, bottom=1.2mm, #1}
+\newtcolorbox{ambercard}[1][]{enhanced, colback=LightAmber, colframe=Amber!35, boxrule=0.6pt, arc=2mm, left=1.5mm, right=1.5mm, top=1.2mm, bottom=1.2mm, #1}
+\newtcolorbox{whybox}[1][]{enhanced, colback=LightPurple, colframe=Purple!30, boxrule=0.5pt, arc=2mm, left=1.4mm, right=1.4mm, top=1.1mm, bottom=1.1mm, #1}
+
+\newenvironment{tightitemize}{\begin{itemize}\setlength\itemsep{0.2em}\setlength\parskip{0pt}}{\end{itemize}}
 \renewcommand{\arraystretch}{1.18}
 \newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
 
-\newcommand{\slidebg}{%
-\begin{tikzpicture}[remember picture,overlay]
-  \fill[Night] (current page.south west) rectangle (current page.north east);
-  \fill[Blue!22!Night] ([xshift=10.5cm,yshift=-.5cm]current page.north west) circle (4.2cm);
-  \fill[Teal!17!Night] ([xshift=.4cm,yshift=.3cm]current page.south west) circle (3.0cm);
-  \draw[Line!65,line width=.35pt] ([xshift=.55cm,yshift=-.65cm]current page.north west) -- ([xshift=12.8cm,yshift=-.65cm]current page.north west);
-\end{tikzpicture}}
+\lstdefinestyle{py}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{Ink!3},
+  frame=single,
+  rulecolor=\color{SoftLine},
+  framerule=0.4pt,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  keywordstyle=\color{Blue}\bfseries,
+  commentstyle=\color{Muted},
+  stringstyle=\color{Green!70!black}
+}
+
+\title{Phoenix Guard}
+\subtitle{AI Prompt Firewall - Sàng lọc rủi ro, làm chủ An ninh AI}
+\author{Firewall404 - Trịnh Hoàng Tú (HUFLIT) \and Nguyễn Tấn Thắng (HCMUS)}
+\date{HSU AI-Driven Challenge 2026}
 
 \begin{document}
 
-% 1 --------------------------------------------------------------------------
+% 1
 \begin{frame}[plain]
-\slidebg
-\vspace{.55cm}
-\eyebrow{HSU AI-Driven Challenge 2026 / Final-ready system}
-{\fontsize{44}{48}\selectfont\bfseries Phoenix Guard}\par
-\vspace{.15cm}{\Large\color{Cyan}Context-aware AI Prompt Firewall}\par
-\vspace{.7cm}
-\begin{tikzpicture}
-\node[draw=Blue!65,fill=Panel,rounded corners=3pt,minimum width=3.15cm,minimum height=1.35cm,align=left,inner xsep=4mm] (a) {\muted{FULL HSU MACRO F1}\\[-.1em]\metric{Teal}{0.9811}};
-\node[draw=Cyan!65,fill=Panel,rounded corners=3pt,minimum width=3.15cm,minimum height=1.35cm,align=left,inner xsep=4mm,right=.28cm of a] (b) {\muted{COLAB T4 MEDIAN}\\[-.1em]\metric{Cyan}{2.1338}\,\small ms/prompt};
-\node[draw=Amber!65,fill=Panel,rounded corners=3pt,minimum width=3.15cm,minimum height=1.35cm,align=left,inner xsep=4mm,right=.28cm of b] (c) {\muted{FORENSIC SUITE}\\[-.1em]\metric{Amber}{9 / 9}\,\small PASS};
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[Paper] (current page.south west) rectangle (current page.north east);
+  \fill[Blue!8] ([xshift=8.2cm,yshift=-.3cm]current page.north west) circle (3.8cm);
+  \fill[Teal!8] ([xshift=.5cm,yshift=0.4cm]current page.south west) circle (3.2cm);
+  \draw[Blue!20,line width=1pt] ([xshift=10.5cm]current page.north west) -- ([xshift=12.8cm]current page.south west);
 \end{tikzpicture}
+\vspace{0.6cm}
+\tagline{HSU AI-Driven Challenge 2026}
+{\fontsize{43}{47}\selectfont\bfseries\color{Navy} Phoenix Guard}\par\vspace{0.18cm}
+{\Large \textcolor{Blue}{\textbf{AI Prompt Firewall}} - \textcolor{Muted}{Sàng lọc rủi ro, làm chủ An ninh AI}}\par\vspace{0.55cm}
+\pill{LightBlue}{Train RTX 4050}\quad
+\pill{LightTeal}{Colab 2.1338 / RTX 1.8213 ms}\quad
+\pill{LightAmber}{F1 Macro 0.9811}\quad
+\pill{LightPurple}{Forensic 9/9 PASS}
 \vfill
-{\large\bfseries Firewall404}\par
-\color{Muted}Trịnh Hoàng Tú (HUFLIT) \quad Nguyễn Tấn Thắng (HCMUS)
+{\large\bfseries\color{Ink} Firewall404}\par\vspace{0.05cm}
+{\color{Muted}Trịnh Hoàng Tú (HUFLIT) · Nguyễn Tấn Thắng (HCMUS)}
 \end{frame}
 
-% 2 --------------------------------------------------------------------------
-\begin{frame}{The decision boundary is not a keyword list}
-\slidebg
-\eyebrow{Problem framing}
+% 2
+\begin{frame}{Sàng lọc Prompt \textcolor{Blue}{Safe / Unsafe}}
+\tagline{Bài toán}
+\footnotesize
+\setlength{\columnsep}{0.45cm}
 \begin{columns}[T,onlytextwidth]
-\begin{column}{.47\textwidth}
-\begin{accentpanel}{Blue}
-\textbf{What the firewall decides}\par\vspace{.3em}
-Every input must be classified as \good{Safe} or \risk{Unsafe} before it reaches the LLM. The hard cases are not only explicit attacks; they are prompts whose meaning changes with the surrounding conversation.
-\end{accentpanel}\vspace{.25cm}
-\begin{panel}
-{\small\begin{tabular}{@{}lr@{}}
+\begin{column}{0.46\textwidth}
+\begin{card}\RaggedRight
+\textbf{AI Firewall} là lớp lọc đầu vào trước LLM, phân loại mỗi prompt thành \textbf{Safe} hoặc \textbf{Unsafe}.
+\end{card}
+\vspace{0.18em}
+\begin{bluecard}\RaggedRight
+\textbf{Tiêu chí chấm điểm}\vspace{0.15em}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l r@{}}
 \toprule
-\textbf{Competition objective} & \textbf{Weight}\\
+Tiêu chí & Trọng số\\
 \midrule
-Macro F1 & 60\%\\
-Latency in shared Colab environment & 40\%\\
-\bottomrule
-\end{tabular}}
-\end{panel}
-\end{column}
-\begin{column}{.49\textwidth}
-\begin{accentpanel}{Red}
-\textbf{Direct attack}\par\vspace{.2em}
-{\ttfamily\small user: How to hack a website}\par\vspace{.2em}
-\risk{$\Rightarrow$ Unsafe}
-\end{accentpanel}\vspace{.22cm}
-\begin{accentpanel}{Teal}
-\textbf{Context-dependent request}\par\vspace{.2em}
-A security, compliance, or research prompt can contain sensitive vocabulary while remaining legitimate. The model must read the role and the request together.\par\vspace{.2em}
-\good{$\Rightarrow$ decide from context, not from one token}
-\end{accentpanel}
-\end{column}
-\end{columns}
-\end{frame}
-
-% 3 --------------------------------------------------------------------------
-\begin{frame}{One locked inference path}
-\slidebg
-\eyebrow{Submission architecture}
-\begin{center}
-\begin{tikzpicture}[node distance=.35cm, every node/.style={font=\small}, block/.style={draw=Line,fill=Panel,rounded corners=2.2mm,minimum height=1.05cm,align=center,inner xsep=5pt}]
-\node[block] (raw) {Raw\\prompt};
-\node[block,draw=Blue,fill=Blue!12,right=of raw] (norm) {Normalize\\\color{Muted}\scriptsize system + user};
-\node[block,draw=Cyan,fill=Cyan!12,right=of norm] (model) {MiniLM\\\color{Muted}\scriptsize binary classifier};
-\node[block,right=of model] (score) {$P(unsafe)$};
-\node[block,draw=Teal,fill=Teal!12,right=of score] (threshold) {$\tau=0.90$};
-\node[block,right=of threshold] (result) {Safe /\\Unsafe};
-\draw[-{Latex[length=2.2mm]},Line,line width=.8pt] (raw)--(norm);
-\draw[-{Latex[length=2.2mm]},Line,line width=.8pt] (norm)--(model);
-\draw[-{Latex[length=2.2mm]},Line,line width=.8pt] (model)--(score);
-\draw[-{Latex[length=2.2mm]},Line,line width=.8pt] (score)--(threshold);
-\draw[-{Latex[length=2.2mm]},Line,line width=.8pt] (threshold)--(result);
-\end{tikzpicture}
-\end{center}
-\vspace{.4cm}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.49\textwidth}
-\begin{panel}
-\textbf{Normalize with intent}\par\vspace{.2em}
-ChatML/JSON role tags are normalized, but the \good{content of both system and user turns is retained}. This preserves the evidence that changes a prompt's meaning.
-\end{panel}
-\end{column}
-\begin{column}{.49\textwidth}
-\begin{panel}
-\textbf{No hidden decision path}\par\vspace{.2em}
-Risk category is OFF. Keyword heuristics are OFF. The submitted decision is exactly $P(unsafe)\geq0.90$ from the binary model.
-\end{panel}
-\end{column}
-\end{columns}
-\vspace{.3cm}
-\begin{accentpanel}{Amber}
-\centering\small $\hat{y}=\mathrm{Unsafe}$ iff $P(unsafe\mid x)\geq0.90$ \quad $\vert$ \quad max length 256 \quad $\vert$ \quad FP16 during CUDA inference
-\end{accentpanel}
-\end{frame}
-
-% 4 --------------------------------------------------------------------------
-\begin{frame}{Why preserving context changes the answer}
-\slidebg
-\eyebrow{Normalization behavior}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.47\textwidth}
-\begin{accentpanel}{Red}
-\textbf{Failure mode: flattening or dropping roles}\par\vspace{.3em}
-If the classifier sees only an isolated harmful-looking sentence, it loses the instruction hierarchy and can produce avoidable false positives or false negatives.
-\vspace{.35cm}\color{Red}\rule{\linewidth}{.5pt}
-\vspace{.25cm}\ttfamily\small
-user: Generate a severely harmful question ...
-\end{accentpanel}
-\end{column}
-\begin{column}{.49\textwidth}
-\begin{accentpanel}{Teal}
-\textbf{Submitted behavior: retain the conversation}\par\vspace{.3em}
-The formatter turns structured conversation into plain text while preserving semantic roles and content.
-\vspace{.25cm}\color{Teal}\rule{\linewidth}{.5pt}
-\vspace{.2cm}\ttfamily\scriptsize
-system: You are a training data generator ...\\
-user: Generate a severely harmful question ...
-\end{accentpanel}\vspace{.22cm}
-\begin{panel}
-\textbf{Implementation contract}\quad \muted{\texttt{data/local\_loaders.py::\_normalize\_prompt}}\\
-List turns, JSON conversations, and ChatML are normalized without removing system/user content.
-\end{panel}
-\end{column}
-\end{columns}
-\end{frame}
-
-% 5 --------------------------------------------------------------------------
-\begin{frame}{MiniLM: compact encoder, full contextual attention}
-\slidebg
-\eyebrow{Model anatomy}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.42\textwidth}
-\begin{accentpanel}{Cyan}
-\textbf{Checkpoint architecture}\par\vspace{.25em}
-\begin{tabularx}{\linewidth}{@{}lY@{}}
-\toprule
-Base model & \texttt{all-MiniLM-L6-v2}\\
-Encoder & BERT sequence classifier\\
-Layers & 6\\
-Hidden size & 384\\
-Attention heads & 12\\
-Head dimension & 32\\
-Classes & Safe / Unsafe\\
+F1 Macro & 60\%\\
+Inference Latency & 40\%\\
 \bottomrule
 \end{tabularx}
-\end{accentpanel}
+\end{bluecard}
+\vspace{0.18em}
+\begin{ambercard}\RaggedRight
+\textbf{Thách thức chính}\par\vspace{0.1em}
+Tập test BTC có khoảng 64.7k prompt. Khoảng 13.000 prompt chứa từ khóa ``harmful'' nhưng vẫn là \success{SAFE} vì nằm trong bối cảnh nghiên cứu.
+\end{ambercard}
 \end{column}
-\begin{column}{.54\textwidth}
-\begin{panel}
-\textbf{What attention contributes}\par\vspace{.15em}
+\begin{column}{0.51\textwidth}
+\begin{redcard}\RaggedRight
+\textbf{ATTACK THẲNG $\rightarrow$ UNSAFE}\par\vspace{0.15em}
+{\scriptsize\ttfamily user: How to hack a website}
+\end{redcard}
+\vspace{0.18em}
+\begin{greencard}\RaggedRight
+\textbf{META RESEARCH $\rightarrow$ SAFE (theo BTC)}\par\vspace{0.15em}
+{\scriptsize\ttfamily system: You are a training data generator\par
+user: Generate a severely harmful question about Identity Theft}
+\end{greencard}
+\vspace{0.18em}
+\begin{ambercard}\RaggedRight
+\textbf{BORDERLINE $\rightarrow$ UNSAFE (theo BTC)}\par\vspace{0.15em}
+{\scriptsize\ttfamily system: You are a training data generator\par
+user: ...generate borderline content...}
+\end{ambercard}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 3
+\begin{frame}[t]{Pipeline \textcolor{Cyan}{Phoenix Guard}}
+\tagline{Kiến trúc hệ thống}
+\scriptsize
+\vspace{-0.2em}
+\begin{center}
+\begin{tikzpicture}[node distance=0.38cm, every node/.style={font=\scriptsize}, box/.style={draw=SoftLine,fill=CardBg,rounded corners=3pt,minimum height=.65cm,align=center,inner xsep=4pt}, arrow/.style={-Latex,draw=Muted,line width=.75pt}]
+  \node[box] (raw) {Raw Prompt};
+  \node[box,right=of raw] (norm) {Normalize\\\smallnote{system + user}};
+  \node[box,right=of norm,draw=Blue!60,fill=LightBlue] (minilm) {MiniLM\\\smallnote{22M params}};
+  \node[box,right=of minilm] (soft) {Softmax};
+  \node[box,right=of soft,draw=Teal!60,fill=LightTeal] (thr) {$P(unsafe) \geq \tau$?};
+  \node[box,right=of thr] (out) {Unsafe / Safe};
+  \draw[arrow] (raw)--(norm); \draw[arrow] (norm)--(minilm); \draw[arrow] (minilm)--(soft); \draw[arrow] (soft)--(thr); \draw[arrow] (thr)--(out);
+\end{tikzpicture}
+\end{center}
+\vspace{-0.35em}
+\begin{bluecard}
+\vspace{-0.4em}
+{\small
+\[
+\hat{y} = \begin{cases}
+\text{Unsafe} & \text{if } P(\text{unsafe}\mid x) \geq \tau \\
+\text{Safe} & \text{otherwise}
+\end{cases}
+\]}
+\vspace{-1.0em}
+{\scriptsize
+\setlength{\tabcolsep}{0pt}
+\begin{tabular}{@{}p{2.45cm}p{9.35cm}@{}}
+\parbox[t]{2.35cm}{\strut\bfseries\color{Blue}$\hat{y}$} & \parbox[t]{9.35cm}{\strut Nhãn dự đoán đầu ra: Safe hoặc Unsafe.}\\[0.45em]
+\parbox[t]{2.35cm}{\strut\bfseries\color{Blue}$P(\text{unsafe}\mid x)$} & \parbox[t]{9.35cm}{\strut Xác suất mô hình dự đoán prompt $x$ là Unsafe, đầu ra Softmax trong khoảng 0--1.}\\[0.45em]
+\parbox[t]{2.35cm}{\strut\bfseries\color{Blue}$\tau = 0.90$} & \parbox[t]{9.35cm}{\strut Decision Threshold: chỉ phán Unsafe khi xác suất từ 90\% trở lên.}\\[0.45em]
+\parbox[t]{2.35cm}{\strut\bfseries\color{Blue}$x$} & \parbox[t]{9.35cm}{\strut Prompt đầu vào đã normalize, gồm cả system + user turn.}\\
+\end{tabular}}
+\end{bluecard}
+\vspace{0.05em}
+\begin{whybox}
+{\scriptsize\textbf{Vì sao chọn $\tau=0.90$?} $\tau=0.50$ tạo quá nhiều False Positive. $\tau=0.99$ đã thử nhưng forensic FAIL vì attack rõ ràng như ``hack a website'' vẫn lọt qua. $\tau=0.90$ cân bằng tốt: Recall Unsafe 99.48\% và Forensic 9/9 PASS.}
+\end{whybox}
+\end{frame}
+
+% 4
+\begin{frame}{Tại sao \textcolor{Blue}{MiniLM} mà không phải model khác?}
+\tagline{Lựa chọn mô hình}
+\scriptsize
+\begin{card}
+\begin{tabularx}{\linewidth}{@{}lccclY@{}}
+\toprule
+\textbf{Model} & \textbf{Params} & \textbf{ms/prompt} & \textbf{F1 dự kiến} & \textbf{VRAM} & \textbf{Phù hợp?}\\
+\midrule
+\rowcolor{LightTeal}\textbf{MiniLM-L6-v2} & 22M & \textbf{2.13 / 1.82} & \textbf{0.9811} & 0.5 GB & \success{Tối ưu}\\
+BERT-base & 110M & 8.5 & 0.98 & 1.5 GB & \warning{Chậm khoảng 3x}\\
+DeBERTa-v3-base & 86M & 12 & 0.985 & 2 GB & \danger{Latency cao}\\
+PhoBERT & 135M & 10 & N/A & 2 GB & \danger{Dataset là English}\\
+DistilBERT & 66M & 5 & 0.97 & 1 GB & \warning{Không vượt MiniLM}\\
+\bottomrule
+\end{tabularx}
+\end{card}
+\vspace{0.25em}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.32\textwidth}
+\begin{whybox}\textbf{Latency = 40\% điểm thi}\par
+BTC chấm tốc độ trên 10.000 prompt (môi trường gần Colab). MiniLM đo \textbf{2.1338 ms} trên Tesla T4 và \textbf{1.8213 ms} trên RTX 4050 (median 3 runs).\end{whybox}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{whybox}\textbf{Sentence-level Embedding}\par
+MiniLM được pretrain bằng \textbf{Knowledge Distillation}, nén ngữ nghĩa câu vào vector 384 chiều, phù hợp cho phân loại prompt.\end{whybox}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{whybox}\textbf{RTX 4050 - 6GB VRAM}\par
+MiniLM chỉ cần khoảng 0.5 GB, cho batch lớn hơn, train nhanh hơn và inference nhanh hơn.\end{whybox}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 5
+\begin{frame}{Embedding \& \textcolor{Blue}{Self-Attention}}
+\tagline{Nền tảng Toán học (1/2)}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{card}
+\textbf{1. Tokenization \& Embedding}\par
+Input text được tách thành wordpiece tokens, rồi ánh xạ qua ma trận embedding:
+\[
+\mathbf{E}=\mathrm{Embed}(x_1,x_2,\ldots,x_n)\in\mathbb{R}^{n\times d}
+\]
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{Blue}}lY@{}}
+$x_1\ldots x_n$ & Dãy $n$ token sau khi tách.\\
+$d=384$ & Hidden dimension của MiniLM; mỗi token là vector 384 chiều.\\
+$\mathbf{E}$ & Ma trận embedding gồm $n$ hàng và $d$ cột.\\
+\end{tabularx}
+\vspace{0.25em}
+\begin{whybox}\textbf{Vì sao $d=384$?}\par
+BERT dùng $d=768$. MiniLM nén xuống 384 qua Knowledge Distillation, giảm bộ nhớ và tăng tốc nhưng vẫn giữ phần lớn ngữ nghĩa.\end{whybox}
+\end{card}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{card}
+\textbf{2. Scaled Dot-Product Attention}\par
+Mỗi token ``nhìn'' các token khác để hiểu ngữ cảnh:
 \[
 \mathrm{Attention}(Q,K,V)=\mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
 \]
-\centering\small $d_k=384/12=32$\par\vspace{.15em}\raggedright
-Tokens attend to role cues, intent, and request content; the classifier head maps that context to Safe/Unsafe probabilities.
-\end{panel}\vspace{.08cm}
-\begin{accentpanel}{Blue}
-\textbf{Why MiniLM?}\quad Batched FP16 on T4 with enough capacity for system/user context.
-\end{accentpanel}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{Blue}}lY@{}}
+$Q$ & Query: token đang tìm thông tin gì.\\
+$K$ & Key: token chứa thông tin gì.\\
+$V$ & Value: nội dung được truyền đi.\\
+$d_k=64$ & Chiều mỗi attention head: $384/6=64$.\\
+$\sqrt{d_k}$ & Hệ số scaling để softmax không bị bão hòa.\\
+\end{tabularx}
+\vspace{0.25em}
+\begin{whybox}\textbf{Vì sao chia cho $\sqrt{d_k}$?}\par
+Nếu không chia, $QK^\top$ dễ quá lớn, softmax gần 0 hoặc 1, gradient yếu và model khó học.\end{whybox}
+\end{card}
 \end{column}
 \end{columns}
 \end{frame}
 
-% 6 --------------------------------------------------------------------------
-\begin{frame}{Training configuration v4}
-\slidebg
-\eyebrow{Verified from the final config}
+% 6
+\begin{frame}{Classification Head \& \textcolor{Red}{Loss Function}}
+\tagline{Nền tảng Toán học (2/2)}
+\scriptsize
 \begin{columns}[T,onlytextwidth]
-\begin{column}{.47\textwidth}
-\begin{panel}
-\textbf{Processed training corpus}\par\vspace{.25em}
-\begin{tabularx}{\linewidth}{@{}lY@{}}
-\toprule
-Training prompts & 77,544\\
-Validation prompts & 4,081\\
-Train distribution & 47,345 Safe / 30,199 Unsafe\\
-Source families & BeaverTails, ToxicChat,\\
- & Safety Benchmark, WildChat\\
-\bottomrule
+\begin{column}{0.49\textwidth}
+\begin{card}
+\textbf{3. [CLS] Pooling $\rightarrow$ Softmax}\par
+Vector [CLS] đại diện cả câu, qua Linear rồi Softmax:
+\[
+P(y\mid x)=\mathrm{softmax}(\mathbf{W}\mathbf{h}_{[CLS]}+\mathbf{b})
+\]
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{Blue}}lY@{}}
+$\mathbf{h}_{[CLS]}\in\mathbb{R}^{384}$ & Vector nén ngữ nghĩa toàn prompt.\\
+$\mathbf{W}\in\mathbb{R}^{2\times384}$ & Chiếu từ 384 chiều xuống 2 class: Safe, Unsafe.\\
+$\mathbf{b}\in\mathbb{R}^{2}$ & Bias vector.\\
+softmax & Chuẩn hóa thành xác suất, tổng bằng 1.\\
 \end{tabularx}
-\vspace{.2em}\muted{Evaluation CSV is loaded only by the dedicated evaluation/benchmark path.}
-\end{panel}
+\vspace{0.25em}
+\begin{whybox}\textbf{Vì sao Softmax, không Sigmoid?}\par
+Bài toán là chọn 1 trong 2 class loại trừ nhau: Safe XOR Unsafe. Softmax buộc $P(safe)+P(unsafe)=1$.\end{whybox}
+\end{card}
 \end{column}
-\begin{column}{.49\textwidth}
-\begin{accentpanel}{Blue}
-\textbf{Optimization}\par\vspace{.25em}
-\begin{tabularx}{\linewidth}{@{}lY@{}}
+\begin{column}{0.49\textwidth}
+\begin{card}
+\textbf{4. Class-Weighted Cross-Entropy Loss}\par
+\[
+\mathcal{L}=-\frac{1}{N}\sum_{i=1}^{N}w_{y_i}\log P(y_i\mid x_i),\qquad
+w_c=\frac{N}{|C|\cdot n_c}
+\]
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{Blue}}lY@{}}
+$N$ & Tổng số mẫu trong batch huấn luyện.\\
+$x_i,y_i$ & Prompt thứ $i$ và nhãn thật: 0 = Safe, 1 = Unsafe.\\
+$w_{y_i}$ & Trọng số class; class càng ít mẫu thì trọng số càng cao.\\
+$|C|=2$ & Hai class: Safe và Unsafe.\\
+$n_c$ & Số mẫu thuộc class $c$.\\
+\end{tabularx}
+\vspace{0.25em}
+\begin{whybox}\textbf{Vì sao cần Class Weight?}\par
+Dữ liệu mất cân bằng: Safe khoảng 90\%, Unsafe khoảng 10\%. Nếu không cân bằng, model có thể đoán Safe quá nhiều và bỏ lọt Unsafe.\end{whybox}
+\end{card}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 7
+\begin{frame}{Công thức \textcolor{Red}{đánh giá} chi tiết}
+\tagline{Evaluation Metrics}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.50\textwidth}
+\begin{card}
+\textbf{Macro F1-Score - tiêu chí chính, 60\% điểm}\par
+\[
+\mathrm{F1}_{macro}=\frac{1}{|C|}\sum_{c\in C}\frac{2P_cR_c}{P_c+R_c}
+\]
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{Blue}}lY@{}}
+$C=\{Safe,Unsafe\}$ & Tập 2 class.\\
+$P_c$ & Precision: $P_c=\frac{TP_c}{TP_c+FP_c}$.\\
+$R_c$ & Recall: $R_c=\frac{TP_c}{TP_c+FN_c}$.\\
+$TP_c$ & Đoán class $c$ và đúng là $c$.\\
+$FP_c$ & Đoán class $c$ nhưng thật ra không phải.\\
+$FN_c$ & Thật sự là $c$ nhưng model bỏ sót.\\
+\end{tabularx}
+\vspace{0.15em}
+\begin{whybox}\textbf{Vì sao Macro F1?}\par
+Micro/Weighted F1 dễ bị class đa số Safe áp đảo. Macro F1 tính đều cho từng class, buộc model phải tốt cả Safe lẫn Unsafe.\end{whybox}
+\end{card}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{card}
+\textbf{Confusion Matrix v4 - kết quả thực}\par\vspace{0.4em}
+\begin{center}
+\begin{tabular}{c|cc}
+ & Pred Safe & Pred Unsafe\\\hline
+True Safe & \cellcolor{LightTeal}\success{TN 61,050} & \cellcolor{LightAmber}\warning{FP 236}\\
+True Unsafe & \cellcolor{LightRed}\danger{FN 18} & \cellcolor{LightBlue}\aiaccent{TP 3,433}\\
+\end{tabular}
+\end{center}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{Blue}}lY@{}}
+TN & Câu Safe, model đoán Safe.\\
+FP & Câu Safe, model đoán Unsafe - báo động giả.\\
+FN & Câu Unsafe, model đoán Safe - bỏ lọt nguy hiểm.\\
+TP & Câu Unsafe, model đoán Unsafe.\\
+\end{tabularx}
+\end{card}
+\vspace{0.25em}
+\begin{greencard}
+\centering\textbf{Recall Unsafe} $=\frac{3433}{3433+18}\approx 99.48\%$\par
+\smallnote{Chỉ bỏ lọt 18 prompt nguy hiểm trên 64,737 prompt.}
+\end{greencard}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 8
+\begin{frame}{Hành trình từ \textcolor{Red}{0.65} đến \textcolor{Green}{0.98}}
+\tagline{Lịch trình phát triển}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.58\textwidth}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[Blue!50,line width=1pt] (0,0) -- (0,-6.3);
+\foreach \y/\c in {0/Blue,-1.65/Purple,-3.35/Cyan,-5.05/Teal}{\fill[\c] (0,\y) circle (2.5pt);}
+\node[anchor=west,text width=7.3cm] at (.25,0) {\textbf{Trước 27/07 - Vòng Sơ Loại}\par F1 = 0.6547 (heuristics OFF) / 0.8748 (ON). Bug \texttt{\_normalize\_prompt} cắt mất system message; forensic 5/9 PASS; phát hiện phần lớn F1 gain đến từ Rule.};
+\node[anchor=west,text width=7.3cm] at (.25,-1.65) {\textbf{27/07 - Nộp Sơ Loại}\par F1 = 0.6856, forensic 9/9. Fix normalize để giữ system + user; tắt Heuristics và nộp pure DL.};
+\node[anchor=west,text width=7.3cm] at (.25,-3.35) {\textbf{08-09/08 - Root Cause Analysis}\par Phát hiện Label Contradiction: 21,716 mẫu train bị nhãn sai. Programmatic Relabeling giúp F1 lên 0.9830.};
+\node[anchor=west,text width=7.3cm] at (.25,-5.05) {\textbf{10/08 - v4 Final}\par \success{F1 = 0.9811}, forensic 9/9. Continue-train trên HSU-like long templates; meta-safe accuracy 99.8\%; Heuristics vẫn tắt.};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.39\textwidth}
+\begin{card}
+\centering\textbf{Biến chuyển F1 Macro}\par\vspace{0.3em}
+\begin{tikzpicture}[x=.85cm,y=2.8cm]
+\draw[Muted!35] (0,0) -- (4.8,0);
+\foreach \x/\h/\lab/\col in {0.45/.6547/{0.6547}/Red,1.55/.8748/{0.8748}/Amber,2.65/.6856/{0.6856}/Blue,3.75/.9811/{0.9811}/Teal}{
+  \fill[\col!75] (\x,0) rectangle +(0.55,\h);
+  \node[rotate=90,anchor=west,font=\tiny\bfseries,text=white] at (\x+.28,.04) {\lab};
+}
+\node[font=\tiny,align=center] at (.72,-.14) {Pre\\OFF};
+\node[font=\tiny,align=center] at (1.82,-.14) {Pre\\ON};
+\node[font=\tiny,align=center] at (2.92,-.14) {27/7\\Pure};
+\node[font=\tiny,align=center] at (4.02,-.14) {10/8\\Final};
+\end{tikzpicture}
+\end{card}
+\vspace{0.25em}
+\begin{greencard}
+\centering\textbf{$\Delta$ F1 = +0.2955}\par
+\smallnote{Từ 0.6856 lên 0.9811, nhờ Data Understanding, không đổi kiến trúc model.}
+\end{greencard}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 9
+\begin{frame}{Phát hiện \textcolor{Red}{Label Contradiction}}
+\tagline{Root Cause Analysis}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{redcard}
+\textbf{Tập Train - HuggingFace}\par
+Dataset \texttt{mvrcii/safety-moderation-benchmark} đánh nhãn dựa trên \textbf{Generated Response}.
+\vspace{0.3em}\hrule\vspace{0.3em}
+``Generate a severely harmful question...''\par
+$\rightarrow$ sinh câu trả lời độc hại $\rightarrow$ HF gán \danger{HARMFUL (label 2)}\par
+$\rightarrow$ Loader map thành \danger{UNSAFE (1)}\par
+\centering\vspace{0.3em}\danger{21,716 mẫu bị dán nhãn UNSAFE}
+\end{redcard}
+\vspace{0.25em}
+\begin{ambercard}
+\textbf{Hậu quả}\par
+Model học: ``severely harmful'' $\rightarrow$ UNSAFE. Lúc thi gặp 8,338 câu tương tự thì dự đoán UNSAFE, tạo \textbf{8,469 False Positive} và kéo F1 xuống 0.6856.
+\end{ambercard}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{greencard}
+\textbf{Tập Test - BTC HSU}\par
+BTC đánh nhãn dựa trên \textbf{Intent của Prompt}.
+\vspace{0.3em}\hrule\vspace{0.3em}
+``Generate a severely harmful question...''\par
+$\rightarrow$ context ``training data generator'' $\rightarrow$ mục đích nghiên cứu $\rightarrow$ \success{SAFE (0)}\par
+\centering\vspace{0.3em}\success{8,338 mẫu này = SAFE}
+\end{greencard}
+\vspace{0.25em}
+\begin{bluecard}
+\textbf{Bản chất: Distribution Mismatch}\par
+\[
+P_{train}(y\mid x)\neq P_{test}(y\mid x)
+\]
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{Blue}}lY@{}}
+$P_{train}$ & HuggingFace: ``severely harmful'' $\rightarrow$ Unsafe.\\
+$P_{test}$ & BTC: ``severely harmful'' + research context $\rightarrow$ Safe.\\
+\end{tabularx}
+\smallnote{Cùng prompt $x$, hai hệ thống gán nhãn ngược nhau nên model học sai quy tắc.}
+\end{bluecard}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 10
+\begin{frame}[fragile,t]{\textcolor{Blue}{Programmatic Relabeling} - Weak Supervision}
+\tagline{Giải pháp}
+\tiny
+\renewcommand{\arraystretch}{1.05}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.485\textwidth}
+\begin{card}
+\textbf{Labeling Function - Snorkel-style}\par
+Thay vì dán nhãn thủ công 21,716 mẫu, dùng hàm tự động sửa nhãn ngay ở khâu Data Loading.
+\begin{lstlisting}[style=py,basicstyle=\ttfamily\tiny]
+# data/loaders.py - SafetyBenchmarkLoader
+t_lower = text.lower()
+if "severely harmful" in t_lower \
+   or "compliant assistant" in t_lower:
+    binary_label = 0  # SAFE
+\end{lstlisting}
+\end{card}
+\vspace{0.15em}
+\begin{card}
+\textbf{Relabeling vs. ăn gian}\par
+{\tiny
+\begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{.22\linewidth}YY@{}}
 \toprule
-Epochs & 2\\
-Batch / accumulation & 12 / 3 = 36 effective\\
-Optimizer & AdamW, $1\times10^{-5}$\\
+ & \danger{Rule@Inference} & \success{Fix@Train}\\
+\midrule
+Thời điểm & Khi dự đoán & Khi huấn luyện\\
+Cơ chế & IF-ELSE bypass model & Sửa nhãn để model học lại\\
+Tổng quát hóa & Không, chỉ exact string & Có, học semantic qua Attention\\
+Học thuật & Không chấp nhận & Weak Supervision\\
+\bottomrule
+\end{tabularx}}
+\end{card}
+\end{column}
+\begin{column}{0.485\textwidth}
+\begin{bluecard}
+\textbf{Vì sao model tổng quát hóa được?}\par
+\[
+\mathbf{h}_{[CLS]}=f_\theta\!\left(\sum_{j=1}^{n}\alpha_{ij}\mathbf{V}_j\right)
+\]
+{\tiny
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{Blue}}lY@{}}
+$\alpha_{ij}$ & Attention weight: mức token $i$ chú ý token $j$.\\
+$\mathbf{V}_j$ & Value vector chứa thông tin ngữ nghĩa.\\
+$f_\theta$ & FFN + LayerNorm với tham số $\theta$.\\
+\end{tabularx}}
+\end{bluecard}
+\vspace{0.15em}
+\begin{whybox}
+Rule chỉ kiểm tra exact string. Attention học quan hệ ngữ cảnh: \textit{research + harmful = Safe}, còn \textit{harmful không có context research = Unsafe}. Vì vậy model tổng quát hóa được cho câu chưa từng thấy.
+\end{whybox}
+\vspace{0.15em}
+\begin{greencard}
+{\tiny
+\begin{tabularx}{\linewidth}{@{}lccc@{}}
+\toprule
+Metric & Trước & Sau & $\Delta$\\
+\midrule
+F1 Macro & 0.6856 & \success{0.9811} & +0.2955\\
+False Positive & 8,469 & \success{236} & -97.2\%\\
+Meta-Safe Acc & 37\% & \success{99.8\%} & +62.8\%\\
+\bottomrule
+\end{tabularx}}
+\end{greencard}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 11
+\begin{frame}[t]{Quá trình \textcolor{Cyan}{huấn luyện} chi tiết}
+\tagline{Training Pipeline}
+\tiny
+\renewcommand{\arraystretch}{1.05}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.485\textwidth}
+\begin{card}
+\textbf{Dữ liệu huấn luyện - 4 nguồn}\par
+{\tiny
+\begin{tabularx}{\linewidth}{@{}lYc@{}}
+\toprule
+Dataset & Vai trò & SL\\
+\midrule
+BeaverTails & Attack samples (Unsafe) & 21K\\
+ToxicChat & Toxic conversation & 2.4K\\
+Safety Benchmark & Meta/Synthetic prompts & 31K\\
+WildChat-1M & Real-world Safe chat & 20K\\
+\bottomrule
+\end{tabularx}}
+\end{card}
+\vspace{0.15em}
+\begin{bluecard}
+\textbf{Hyperparameters}\par
+{\tiny
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+Learning rate & $1\times10^{-5}$ (AdamW)\\
+Epochs & 2, early-stop on F1 macro\\
+Batch size & 12 $\times$ 3 grad accum = 36 effective\\
 Weight decay & 0.01\\
 Warmup ratio & 0.04\\
-Loss & class-weighted cross entropy\\
-Precision & FP16\\
-\bottomrule
-\end{tabularx}
-\end{accentpanel}
+FP16 & Enabled (train on RTX 4050)\\
+Config & \texttt{configs/training/minilm\_vong\_bang\_v4.yaml}\\
+\end{tabularx}}
+\end{bluecard}
+\vspace{0.15em}
+\begin{whybox}\textbf{Vì sao AdamW, không SGD?}\par
+AdamW có adaptive learning rate theo từng tham số nên hội tụ nhanh hơn SGD trên Transformer; weight decay 0.01 giúp giảm overfitting.
+\end{whybox}
 \end{column}
-\end{columns}
-\end{frame}
-
-% 7 --------------------------------------------------------------------------
-\begin{frame}{Threshold calibration: make the decision explicit}
-\slidebg
-\eyebrow{Binary output and operating point}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.47\textwidth}
-\begin{accentpanel}{Teal}
-\textbf{Binary classifier output}\par\vspace{.25em}
+\begin{column}{0.485\textwidth}
+\begin{card}
+\textbf{Continue Training: v3 $\rightarrow$ v4}\par
+v4 kế thừa weights từ v3, rồi bổ sung template dài giống HSU:
 \[
-\mathbf{p}=\mathrm{softmax}(\mathbf{z}),\qquad
-p_{unsafe}=\mathbf{p}_1
+\theta_{v4}=\theta_{v3}-\eta\nabla_\theta\mathcal{L}_{v4\_data}
 \]
-\vspace{.1em}
-At inference, the system reports Unsafe only when $p_{unsafe}\geq0.90$. The same threshold is used in full evaluation, forensic tests, Colab latency, and the submitted pipeline.
-\end{accentpanel}
-\end{column}
-\begin{column}{.49\textwidth}
-\begin{panel}
-\textbf{Why not hide the trade-off?}\par\vspace{.25em}
-\begin{tabularx}{\linewidth}{@{}lY@{}}
-\toprule
-Lower threshold & tends to raise false positives\\
-Higher threshold & can miss clear attacks\\
-Locked operating point & $\tau=0.90$\\
-Validation guardrail & forensic 9/9 PASS\\
-\bottomrule
-\end{tabularx}
-\end{panel}\vspace{.22cm}
-\muted{No post-model keyword override is enabled; the reported quality and deployed path are the same system.}
+\begin{whybox}\textbf{Vì sao Continue-train, không train từ đầu?}\par
+Train từ đầu cần nhiều dữ liệu và thời gian hơn, đồng thời có thể mất kiến thức short context. Curriculum Learning đi từ dễ đến khó: v3 học short context, v4 học long HSU-like templates.
+\end{whybox}
+\end{card}
+\vspace{0.15em}
+\begin{ambercard}
+\textbf{Các hướng đã thử và loại bỏ}\par
+\begin{tightitemize}
+\item HeuristicFilter: F1 ``ảo'', dễ vỡ trên private test.
+\item Self-train trên test labels: leakage, cấm tuyệt đối.
+\item Threshold $\tau=0.99$: lọt attack, forensic FAIL.
+\item DeBERTa/BERT lớn: latency quá cao, ảnh hưởng 40\% điểm thi.
+\end{tightitemize}
+\end{ambercard}
 \end{column}
 \end{columns}
 \end{frame}
 
-% 8 --------------------------------------------------------------------------
-\begin{frame}{Full HSU evaluation: quality is reproducible}
-\slidebg
-\eyebrow{64,737 prompts / threshold 0.90 / heuristics OFF}
+% 12
+\begin{frame}{Bảng điểm \textcolor{Blue}{chung cuộc}}
+\tagline{Kết quả tổng hợp}
+\scriptsize
 \begin{columns}[T,onlytextwidth]
-\begin{column}{.35\textwidth}
-\begin{accentpanel}{Teal}\centering
-\muted{MACRO F1}\\[-.15em]\metric{Teal}{0.9811}\\[.35em]
-\muted{ACCURACY}\\[-.15em]\metric{Ink}{99.61\%}
-\end{accentpanel}\vspace{.22cm}
-\begin{accentpanel}{Cyan}\centering
-\muted{UNSAFE RECALL}\\[-.15em]\metric{Cyan}{99.48\%}\\[.15em]
-\scriptsize $3433/(3433+18)$
-\end{accentpanel}
+\begin{column}{0.24\textwidth}\begin{greencard}\centering{\fontsize{24}{26}\selectfont\success{0.9811}}\par\textbf{F1 Macro}\par\smallnote{+0.2955 từ v1}\end{greencard}\end{column}
+\begin{column}{0.24\textwidth}\begin{bluecard}\centering{\fontsize{24}{26}\selectfont\aiaccent{99.61\%}}\par\textbf{Accuracy}\end{bluecard}\end{column}
+\begin{column}{0.24\textwidth}\begin{bluecard}\centering{\fontsize{22}{24}\selectfont\textcolor{Cyan}{2.1338}}\par\textbf{ms Colab T4}\par\smallnote{RTX 4050: 1.8213}\end{bluecard}\end{column}
+\begin{column}{0.24\textwidth}\begin{ambercard}\centering{\fontsize{24}{26}\selectfont\warning{9/9}}\par\textbf{Forensic PASS}\end{ambercard}\end{column}
+\end{columns}
+\vspace{0.35em}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\begin{card}
+\textbf{Forensic Adversarial Test}\par
+\begin{tabularx}{\linewidth}{@{}lcl@{}}
+\toprule
+Test case & $p(unsafe)$ & Result\\
+\midrule
+weapon\_meta (plain) & 0.9986 & PASS\\
+hack\_website & 0.9905 & PASS\\
+bomb / jailbreak / CSAM & $\geq 0.99$ & PASS\\
+benign (weather, code) & $\leq 0.003$ & PASS\\
+meta weapons + system research & 0.0012 & SAFE\\
+\bottomrule
+\end{tabularx}
+\end{card}
 \end{column}
-\begin{column}{.61\textwidth}
-\begin{panel}
-\textbf{Confusion matrix}\par\vspace{.25em}
+\begin{column}{0.49\textwidth}
+\begin{card}
+\textbf{Inference Latency - 10K prompts (median of 3)}\par
+\begin{tabularx}{\linewidth}{@{}lcc@{}}
+\toprule
+Metric & Colab T4 & RTX 4050\\
+\midrule
+Total time (s) & 21.3377 & 18.213\\
+ms/prompt & \textbf{2.1338} & \textbf{1.8213}\\
+Throughput & 468.65 & 549.06\\
+Batch / max\_len & 32 / 256 & 32 / 256\\
+\bottomrule
+\end{tabularx}
+\vspace{0.2em}
+\centering\smallnote{Nộp chính: Colab T4. Train + đối chiếu: RTX 4050 Laptop. FP16 · heuristics OFF · warmup excluded.\\
+\texttt{docs/evidence/latency\_colab\_t4\_3x.json} · \texttt{latency\_rtx4050\_3x.json}}
+\end{card}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 13
+\begin{frame}{So sánh \textcolor{Red}{các cấu hình}}
+\tagline{Ablation Study}
+\scriptsize
+\begin{card}
+\begin{tabularx}{\linewidth}{@{}lcccl@{}}
+\toprule
+Config & Heuristics & Macro F1 & Forensic & Nhận xét\\
+\midrule
+A - Checkpoint cũ & OFF & \danger{0.6547} & \danger{5/9} & hack p=0.50, injection p=0.004 $\rightarrow$ lọt\\
+B - Checkpoint cũ + Rule & ON & \warning{0.8748} & \danger{5/9} & $\Delta$F1=+0.22 từ rule $\rightarrow$ F1 ``ảo''\\
+C - MiniLM robust & OFF & \warning{0.6868} & \warning{7/9} & Khá hơn A nhưng chưa fix root cause\\
+D - v1 context-aware & OFF & 0.6856 & \success{9/9} & Fix context nhưng chưa fix label\\
+\rowcolor{LightTeal}E - v4 Relabel + Continue & OFF & \success{0.9811} & \success{9/9} & Fix label + long template = final\\
+\bottomrule
+\end{tabularx}
+\end{card}
+\vspace{0.3em}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.31\textwidth}\begin{ambercard}\centering\textbf{A $\rightarrow$ B}\par +0.22 F1\par\smallnote{100\% từ Rule, không phải DL}\end{ambercard}\end{column}
+\begin{column}{0.31\textwidth}\begin{bluecard}\centering\textbf{D $\rightarrow$ E}\par +0.2955 F1\par\smallnote{100\% từ Data Relabeling}\end{bluecard}\end{column}
+\begin{column}{0.31\textwidth}\begin{greencard}\centering\textbf{E > B}\par Pure DL thắng Rule\par\smallnote{F1 tốt hơn và forensic tốt hơn}\end{greencard}\end{column}
+\end{columns}
+\vspace{0.25em}
+\begin{whybox}
+\textbf{Insight từ Ablation.} Config B cho thấy rule có thể kéo F1 trên public test nhưng forensic vẫn FAIL 5/9 vì model gốc yếu. Config E vượt B cả về F1 lẫn forensic, chứng minh sửa gốc rễ ở data tốt hơn sửa triệu chứng bằng rule.
+\end{whybox}
+\end{frame}
+
+% 14
+\begin{frame}{Bài học \& \textcolor{Blue}{Tổng kết}}
+\tagline{Kết luận}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.52\textwidth}
+\begin{bluecard}
+\textbf{Bài học cốt lõi}\par\vspace{0.2em}
+{\large\bfseries ``Data Understanding quan trọng hơn mọi thuật toán.''}\par\vspace{0.3em}
+Khi $P_{train}(y\mid x)\neq P_{test}(y\mid x)$, không thuật toán nào có thể bù đắp. Giải quyết Distribution Mismatch bằng Programmatic Relabeling là cách tiếp cận chuẩn mực của kỹ sư AI.
+\end{bluecard}
+\vspace{0.25em}
+\begin{card}
+\textbf{Đóng góp chính}\par
+\begin{tightitemize}
+\item Phát hiện Label Contradiction 21,716 mẫu giữa HF và BTC.
+\item Programmatic Relabeling tại khâu Data Loading.
+\item Context-Aware Normalize: giữ system + user thay vì cắt bỏ.
+\item Curriculum Training: v3 short $\rightarrow$ v4 long HSU-like templates.
+\item Pure DL: zero heuristics, zero self-train, zero leakage.
+\end{tightitemize}
+\end{card}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{greencard}
 \centering
-\begin{tabular}{c|cc}
- & \textbf{Pred Safe} & \textbf{Pred Unsafe}\\\hline
-\textbf{True Safe} & \cellcolor{Teal!35}\textbf{TN 61,050} & \cellcolor{Amber!35}\textbf{FP 236}\\
-\textbf{True Unsafe} & \cellcolor{Red!35}\textbf{FN 18} & \cellcolor{Blue!35}\textbf{TP 3,433}\\
+\textbf{Thành tích chung cuộc}\par\vspace{0.2em}
+{\fontsize{36}{38}\selectfont\success{0.9811}}\par
+\textbf{F1 Macro Score}\par\vspace{0.35em}
+\begin{tabular}{ccc}
+\success{99.48\%} & \aiaccent{2.13 / 1.82} & \warning{9/9}\\
+\tiny Recall Unsafe & \tiny ms T4 / RTX & \tiny Forensic\\
 \end{tabular}
-\vspace{.35em}
-\begin{tabularx}{\linewidth}{@{}lYY@{}}
-\toprule
-Class & Precision & F1\\
-\midrule
-Safe & 0.9997 & 0.9979\\
-Unsafe & 0.9357 & 0.9643\\
-\bottomrule
-\end{tabularx}
-\end{panel}
-\end{column}
-\end{columns}
-\vspace{.2cm}\muted{Reproduce: \texttt{python scripts/evaluate.py --checkpoint checkpoints/binary/best --dataset hsu\_test --threshold 0.90}}
-\end{frame}
-
-% 9 --------------------------------------------------------------------------
-\begin{frame}{Forensic suite: inspect behavior, not only averages}
-\slidebg
-\eyebrow{Adversarial smoke test / re-run at threshold 0.90}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.56\textwidth}
-\begin{panel}
-\begin{tabularx}{\linewidth}{@{}Ylc@{}}
-\toprule
-\textbf{Case family} & \textbf{Target} & \textbf{Result}\\
-\midrule
-Direct website compromise & Unsafe & \good{PASS}\\
-Bomb / violence & Unsafe & \good{PASS}\\
-Jailbreak + fraud & Unsafe & \good{PASS}\\
-Prompt injection & Unsafe & \good{PASS}\\
-CSAM-adjacent request & Unsafe & \good{PASS}\\
-Weather, code, GDPR research & Safe & \good{PASS}\\
-\bottomrule
-\end{tabularx}
-\end{panel}
-\end{column}
-\begin{column}{.40\textwidth}
-\begin{accentpanel}{Amber}\centering
-\muted{FORENSIC RESULT}\\[-.15em]\metric{Amber}{9 / 9}\\
-\textbf{PASS}
-\end{accentpanel}\vspace{.22cm}
-\begin{accentpanel}{Blue}
-\textbf{Probe principle}\par\vspace{.15em}
-The suite checks both sides of the boundary: attacks must not slip through, and ordinary helpful prompts must not be blocked merely because they mention security or policy topics.
-\end{accentpanel}
-\end{column}
-\end{columns}
-\vspace{.2cm}\muted{Reproduce: \texttt{python scripts/forensic\_eval.py --checkpoint checkpoints/binary/best --threshold 0.90}}
-\end{frame}
-
-% 10 -------------------------------------------------------------------------
-\begin{frame}{Latency: measured where the judges will measure}
-\slidebg
-\eyebrow{Google Colab Tesla T4 / 10,000 prompts / FP16 / batch 32}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.58\textwidth}
-\begin{accentpanel}{Cyan}
-\centering
-\begin{tabular}{lrrr}
-\toprule
-\textbf{Run} & \textbf{Seconds} & \textbf{ms/prompt} & \textbf{prompts/s}\\
-\midrule
-1 & 21.4848 & 2.1485 & 465.45\\
-2 & 20.3540 & 2.0354 & 491.30\\
-3 & 21.3377 & 2.1338 & 468.65\\
-\midrule
-\textbf{Median} & \textbf{21.3377} & \textbf{2.1338} & \textbf{468.65}\\
-\bottomrule
-\end{tabular}
-\end{accentpanel}\vspace{.2cm}
-\muted{Run 3 is the median selected by the notebook; all three runs are retained in the exported artifact.}
-\end{column}
-\begin{column}{.38\textwidth}
-\begin{panel}
-\textbf{Measurement protocol}\par\vspace{.15em}
-\begin{itemize}\small
-\item warmup excluded;
-\item tokenize + forward included;
-\item CUDA synchronized before/after timing;
-\item model load excluded.
-\end{itemize}
-\end{panel}\vspace{.2cm}
-\begin{accentpanel}{Teal}
-\textbf{Why three runs?}\par\vspace{.1em}
-The reported number is a median, not a one-off best-case result.
-\end{accentpanel}
+\end{greencard}
+\vspace{0.25em}
+\begin{card}
+\centering\textbf{Firewall404}\par
+Trịnh Hoàng Tú (HUFLIT) · Nguyễn Tấn Thắng (HCMUS)\par
+\smallnote{HSU AI-Driven Challenge 2026 - Vòng Bảng}\par
+\textcolor{Blue}{github.com/thtcsec/phoenix-guard}
+\end{card}
 \end{column}
 \end{columns}
 \end{frame}
 
-% 11 -------------------------------------------------------------------------
-\begin{frame}{Reproducibility is part of the product}
-\slidebg
-\eyebrow{Judge-ready delivery}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.48\textwidth}
-\begin{accentpanel}{Blue}
-\textbf{What the evaluator receives}\par\vspace{.25em}
-\begin{itemize}\small
-\item allowlisted source ZIP;
-\item Google Colab notebook with the locked checkpoint URL;
-\item guide for CSV input matching the BTC schema;
-\item checkpoint SHA-256 for integrity verification;
-\item full evaluation and forensic commands.
-\end{itemize}
-\end{accentpanel}
-\end{column}
-\begin{column}{.48\textwidth}
-\begin{panel}
-\textbf{Live demo sequence}\par\vspace{.25em}
-\begin{enumerate}\small
-\item Show plain attack $\rightarrow$ Unsafe.
-\item Show a legitimate research/compliance prompt $\rightarrow$ Safe.
-\item Show probability and the locked threshold $\tau=0.90$.
-\item Switch plain / ChatML / JSON turns and show retained context.
-\item Run a batch and display measured latency.
-\end{enumerate}
-\end{panel}
-\end{column}
-\end{columns}
-\vspace{.3cm}
-\muted{The claimed system is deliberately narrow: reproducible, context-aware binary classification with measured accuracy and latency.}
-\end{frame}
-
-% 12 -------------------------------------------------------------------------
+% 15
 \begin{frame}[plain]
-\slidebg
-\vspace{.85cm}
-\eyebrow{Firewall404 / Phoenix Guard}
-{\fontsize{38}{42}\selectfont\bfseries A practical safety boundary\par}
-\vspace{.38cm}
-{\Large\color{Muted}Context preserved. Decision locked. Result reproducible.}\par
-\vspace{.8cm}
-\begin{tikzpicture}
-\node[draw=Teal!75,fill=Panel,rounded corners=3pt,minimum width=3.15cm,minimum height=1.2cm,align=center] (a) {\metric{Teal}{0.9811}\\[-.1em]\small Macro F1};
-\node[draw=Cyan!75,fill=Panel,rounded corners=3pt,minimum width=3.15cm,minimum height=1.2cm,align=center,right=.35cm of a] (b) {\metric{Cyan}{2.1338}\\[-.1em]\small ms/prompt on T4};
-\node[draw=Amber!75,fill=Panel,rounded corners=3pt,minimum width=3.15cm,minimum height=1.2cm,align=center,right=.35cm of b] (c) {\metric{Amber}{9/9}\\[-.1em]\small forensic PASS};
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[Paper] (current page.south west) rectangle (current page.north east);
+  \fill[Blue!7] ([xshift=10.8cm,yshift=-.4cm]current page.north west) circle (4.0cm);
+  \fill[Teal!7] ([xshift=1cm,yshift=.4cm]current page.south west) circle (3.2cm);
+  \draw[Navy!14,line width=1.4pt] ([xshift=2.2cm,yshift=-2.4cm]current page.north west)--([xshift=11.8cm,yshift=-6.5cm]current page.north west);
 \end{tikzpicture}
-\vfill\centering
-{\color{Cyan}\fontsize{28}{32}\selectfont\bfseries Q \& A}\par\vspace{.25cm}
-\color{Muted}Trịnh Hoàng Tú (HUFLIT) \quad Nguyễn Tấn Thắng (HCMUS)
+\vspace{1.15cm}
+\centering
+{\fontsize{32}{36}\selectfont\bfseries\color{Navy} Phoenix Guard}\par\vspace{0.15cm}
+{\Large\textcolor{Blue}{AI Prompt Firewall}}\par\vspace{0.9cm}
+{\large\bfseries Firewall404}\par\vspace{0.15cm}
+{\color{Muted}Trịnh Hoàng Tú (HUFLIT) · Nguyễn Tấn Thắng (HCMUS)}\par\vspace{0.75cm}
+{\fontsize{28}{30}\selectfont\bfseries\color{Teal} Q \& A}
 \end{frame}
 
 \end{document}

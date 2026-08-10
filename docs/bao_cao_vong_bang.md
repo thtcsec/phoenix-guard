@@ -84,7 +84,7 @@ Checkpoint Drive: https://drive.google.com/file/d/1L28FywenJGDnkuF80bom8jUUZZXpY
 | 3 | 18.2130 | 1.8213 |
 | **Median** | **18.213** | **1.8213** |
 
-Nguồn Colab: `.colab_result/latency_3x.json`; nguồn local: `outputs/submission/latency_local_3x.json`. Số Colab vẫn là số báo cáo chính (gần môi trường giám khảo hơn).
+Nguồn Colab: `docs/evidence/latency_colab_t4_3x.json` (mirror of `.colab_result/latency_3x.json`); nguồn local: `docs/evidence/latency_rtx4050_3x.json` (mirror of `outputs/submission/latency_local_3x.json`). Số Colab vẫn là số báo cáo chính (gần môi trường giám khảo hơn).
 
 Smoke Colab: **7/7**. F1 full ~64.7k local: **0.9811**. Forensic: **9/9**.
 

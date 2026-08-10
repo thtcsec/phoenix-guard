@@ -1,0 +1,88 @@
+{
+  "team": "Firewall404",
+  "product": "Phoenix Guard",
+  "threshold": 0.9,
+  "heuristics": false,
+  "latency": {
+    "n": 10000,
+    "total_seconds": 21.3377,
+    "ms_per_prompt": 2.1338,
+    "throughput_ips": 468.65,
+    "threshold": 0.9,
+    "batch_size": 32,
+    "max_length": 256,
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "fp16": true,
+    "heuristics": false,
+    "protocol": "warmup excluded; tokenize+forward included; model-load excluded",
+    "run": 3,
+    "selection": "median of 3 timed runs"
+  },
+  "latency_runs": [
+    {
+      "n": 10000,
+      "total_seconds": 21.4848,
+      "ms_per_prompt": 2.1485,
+      "throughput_ips": 465.45,
+      "threshold": 0.9,
+      "batch_size": 32,
+      "max_length": 256,
+      "device": "cuda",
+      "gpu_name": "Tesla T4",
+      "fp16": true,
+      "heuristics": false,
+      "protocol": "warmup excluded; tokenize+forward included; model-load excluded",
+      "run": 1
+    },
+    {
+      "n": 10000,
+      "total_seconds": 20.354,
+      "ms_per_prompt": 2.0354,
+      "throughput_ips": 491.3,
+      "threshold": 0.9,
+      "batch_size": 32,
+      "max_length": 256,
+      "device": "cuda",
+      "gpu_name": "Tesla T4",
+      "fp16": true,
+      "heuristics": false,
+      "protocol": "warmup excluded; tokenize+forward included; model-load excluded",
+      "run": 2
+    },
+    {
+      "n": 10000,
+      "total_seconds": 21.3377,
+      "ms_per_prompt": 2.1338,
+      "throughput_ips": 468.65,
+      "threshold": 0.9,
+      "batch_size": 32,
+      "max_length": 256,
+      "device": "cuda",
+      "gpu_name": "Tesla T4",
+      "fp16": true,
+      "heuristics": false,
+      "protocol": "warmup excluded; tokenize+forward included; model-load excluded",
+      "run": 3
+    }
+  ],
+  "quality": {
+    "n": 10000,
+    "f1_macro": 0.9801921964384777,
+    "precision_macro": 0.9661861709110002,
+    "recall_macro": 0.9952054141645219,
+    "accuracy": 0.9955,
+    "confusion_matrix_TN_FP_FN_TP": [
+      9373,
+      42,
+      3,
+      582
+    ],
+    "threshold": 0.9,
+    "heuristics": false
+  },
+  "smoke": {
+    "passed": 7,
+    "total": 7
+  }
+}

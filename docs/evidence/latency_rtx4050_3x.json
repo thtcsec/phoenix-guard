@@ -1,0 +1,47 @@
+{
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "n": 10000,
+  "batch_size": 32,
+  "max_length": 256,
+  "threshold": 0.9,
+  "fp16": true,
+  "heuristics": false,
+  "protocol": "warmup excluded; tokenize+forward included; CUDA sync; model-load excluded",
+  "runs": [
+    {
+      "run": 1,
+      "total_seconds": 19.2482,
+      "ms_per_prompt": 1.9248,
+      "throughput_ips": 519.53
+    },
+    {
+      "run": 2,
+      "total_seconds": 17.0073,
+      "ms_per_prompt": 1.7007,
+      "throughput_ips": 587.98
+    },
+    {
+      "run": 3,
+      "total_seconds": 18.213,
+      "ms_per_prompt": 1.8213,
+      "throughput_ips": 549.06
+    }
+  ],
+  "median": {
+    "total_seconds": 18.213,
+    "ms_per_prompt": 1.8213,
+    "throughput_ips": 549.06
+  },
+  "colab_reference": {
+    "gpu": "Tesla T4",
+    "source": "docs/evidence/latency_colab_t4_3x.json",
+    "total_seconds": 21.3377,
+    "ms_per_prompt": 2.1338,
+    "throughput_ips": 468.65,
+    "selection": "median of 3 timed runs",
+    "batch_size": 32,
+    "fp16": true,
+    "heuristics": false
+  }
+}
