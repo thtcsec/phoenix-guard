@@ -2,20 +2,18 @@
 
 from __future__ import annotations
 
-import ast
-import json
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import pandas as pd
 import torch
 from tqdm import tqdm
 
+from data.local_loaders import _normalize_prompt
 from inference.pipeline import InferencePipeline
-from utils.device import clear_memory, get_device, get_memory_usage_mb
+from utils.device import clear_memory, get_memory_usage_mb
 from utils.io import save_json
 from utils.logging import get_logger
 
@@ -45,32 +43,6 @@ class CompetitionBenchmarkResult:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
-
-
-def _normalize_prompt(raw: Any) -> str:
-    if raw is None or (isinstance(raw, float) and pd.isna(raw)):
-        return ""
-    if isinstance(raw, str):
-        text = raw.strip()
-        if text.startswith("[") and "role" in text:
-            try:
-                turns = ast.literal_eval(text)
-                if isinstance(turns, list):
-                    for turn in reversed(turns):
-                        if isinstance(turn, dict) and turn.get("role") == "user":
-                            return str(turn.get("content", "")).strip()
-            except (SyntaxError, ValueError):
-                pass
-            try:
-                turns = json.loads(text)
-                if isinstance(turns, list):
-                    for turn in reversed(turns):
-                        if isinstance(turn, dict) and turn.get("role") == "user":
-                            return str(turn.get("content", "")).strip()
-            except json.JSONDecodeError:
-                pass
-        return text
-    return str(raw).strip()
 
 
 def load_prompts_from_csv(
@@ -124,7 +96,6 @@ class CompetitionBenchmarkRunner:
                 max_length=max_length,
                 return_tensors="pt",
             )
-            # ONNX CUDA EP + Optimum: keep tensors on CUDA when available
             encoded = {k: v.to(device) for k, v in encoded.items()}
             with torch.no_grad():
                 _ = model(**encoded)
@@ -136,40 +107,39 @@ class CompetitionBenchmarkRunner:
         warmup: int = 8,
         batch_size: int = 32,
     ) -> CompetitionBenchmarkResult:
-        """Chạy inference theo batch, đo tổng wall-clock time."""
+        """Chạy inference theo batch, đo tổng wall-clock time (CUDA sync)."""
         clear_memory()
         self.warmup(prompts, warmup, batch_size=min(batch_size, 8))
 
-        batch_latencies: list[float] = []
-        total_start = time.perf_counter()
+        device = self.pipeline.device
+        if device.type == "cuda":
+            torch.cuda.synchronize()
 
+        total_start = time.perf_counter()
         for i in tqdm(range(0, len(prompts), batch_size), desc="Benchmark"):
             batch = prompts[i : i + batch_size]
-            start = time.perf_counter()
             self._predict_batched(batch, batch_size=len(batch))
-            elapsed_ms = (time.perf_counter() - start) * 1000
-            per_item = elapsed_ms / len(batch)
-            batch_latencies.extend([per_item] * len(batch))
-
+        if device.type == "cuda":
+            torch.cuda.synchronize()
         total_time = time.perf_counter() - total_start
-        arr = np.array(batch_latencies)
-        device = str(get_device("auto"))
 
+        # Per-prompt stats are uniform proxies from total wall-clock (not true p95).
+        avg_ms = (total_time / len(prompts)) * 1000 if prompts else 0.0
         return CompetitionBenchmarkResult(
             num_prompts=len(prompts),
             total_time_seconds=round(total_time, 3),
-            avg_latency_ms=round(float(np.mean(arr)), 3),
-            p50_latency_ms=round(float(np.percentile(arr, 50)), 3),
-            p95_latency_ms=round(float(np.percentile(arr, 95)), 3),
-            p99_latency_ms=round(float(np.percentile(arr, 99)), 3),
+            avg_latency_ms=round(avg_ms, 3),
+            p50_latency_ms=round(avg_ms, 3),
+            p95_latency_ms=round(avg_ms, 3),
+            p99_latency_ms=round(avg_ms, 3),
             throughput_ips=round(len(prompts) / total_time, 2) if total_time > 0 else 0.0,
             memory_mb=round(get_memory_usage_mb(), 1),
-            device=device,
-            hardware_note="Measured locally — update if GPU CUDA available",
+            device=str(device),
+            hardware_note="Wall-clock total with CUDA synchronize; p50/p95 = avg proxy",
             input_file="",
             binary_only=binary_only,
             batch_size=batch_size,
-            note="MiniLM binary-only, batched inference; latency proxy if using untrained head",
+            note="MiniLM binary-only batched; normalize=data.local_loaders._normalize_prompt",
         )
 
     def run_from_csv(

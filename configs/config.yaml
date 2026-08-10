@@ -23,7 +23,7 @@ pipeline:
   max_length: 256
   language: auto  # auto | vi | en
   binary_threshold: 0.90
-  enable_risk_classifier: true
+  enable_risk_classifier: false
 
 preprocessing:
   lowercase: false
@@ -41,7 +41,7 @@ inference:
   use_onnx: false
   onnx_model_path: null
   binary_checkpoint: ${paths.checkpoint_dir}/binary/best
-  risk_checkpoint: ${paths.checkpoint_dir}/risk/best
+  risk_checkpoint: null
 
 logging:
   level: INFO

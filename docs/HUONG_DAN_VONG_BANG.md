@@ -61,19 +61,20 @@ python scripts/ablation_context_vs_heuristic.py --threshold 0.90
 
 ## Không dùng
 
-- `scripts/kaggle_hybrid_classifier.py` — self-train trên nhãn test công khai (leakage).
+- Self-train / hybrid trên nhãn test công khai (leakage) — không thuộc artifact nộp.
 
 ## Đóng gói nộp
 
 ```bash
 python scripts/package_submission.py
-# → outputs/submission/Firewall404_PhoenixGuard_source.zip
-# → outputs/submission/EMAIL_VONG_BANG.txt
+# → outputs/submission/Firewall404_PhoenixGuard_source.zip (+ MANIFEST.json)
+# Allowlist sạch: không gồm IDEA.md / email sơ loại / script leakage
 ```
 
-Trước khi gửi `fit@hoasen.edu.vn` (hạn 17:00 12/08/2026):
+Trước khi gửi `fit@hoasen.edu.vn` (**trước 17:00, 12/08/2026**):
 
-1. Chạy Colab → điền latency vào `docs/EMAIL_VONG_BANG.txt` + `docs/bao_cao_vong_bang.md`
-2. (Tuỳ BTC) xuất PDF từ `docs/bao_cao_vong_bang.md`
-3. Đính kèm ZIP + notebook + báo cáo; **không** dùng email/F1 sơ loại cũ hay số 0.9830/0.9937
+1. Upload ckpt Drive/HF (SHA-256 trong MANIFEST) → điền `CKPT_URL` Colab
+2. Chạy Colab 3×10k → điền latency vào `docs/EMAIL_VONG_BANG.txt` + `docs/bao_cao_vong_bang.md`
+3. Xuất PDF từ `docs/bao_cao_vong_bang.md` nếu BTC yêu cầu
+4. Đính kèm ZIP + notebook + báo cáo; **không** gửi artifact cũ mâu thuẫn số liệu
 

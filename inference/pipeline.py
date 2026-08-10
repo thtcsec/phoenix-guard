@@ -24,12 +24,12 @@ class PipelineConfig:
     binary_checkpoint: str
     risk_checkpoint: str | None = None
     max_length: int = 256
-    binary_threshold: float = 0.5
+    binary_threshold: float = 0.90
     device: str = "auto"
     use_fp16: bool = True
     use_torch_compile: bool = False
     use_onnx: bool = False
-    enable_risk_classifier: bool = True
+    enable_risk_classifier: bool = False
     language: str = "auto"
     # Default OFF: template rules overfit public HSU; enable only for ablation.
     use_heuristics: bool = False
@@ -162,8 +162,74 @@ class InferencePipeline:
             probs = torch.softmax(logits.float(), dim=-1).cpu().numpy()[0]
         return probs.tolist()
 
+    def _infer_batch_model(
+        self,
+        texts: list[str],
+        model: Any,
+        tokenizer: Any,
+    ) -> list[list[float]]:
+        encoded = tokenizer(
+            texts,
+            truncation=True,
+            padding=True,
+            max_length=self.config.max_length,
+            return_tensors="pt",
+        )
+        encoded = {k: v.to(self.device) for k, v in encoded.items()}
+        if self.config.use_fp16 and self.device.type == "cuda" and not self.config.use_onnx:
+            encoded = {
+                k: v.half() if v.dtype == torch.float32 else v for k, v in encoded.items()
+            }
+        with torch.no_grad():
+            outputs = model(**encoded)
+            logits = outputs.logits if hasattr(outputs, "logits") else outputs[0]
+            probs = torch.softmax(logits.float(), dim=-1).cpu().numpy()
+        return probs.tolist()
+
     def predict(self, prompt: str) -> ClassificationResult:
         """Classify a single prompt through the full pipeline."""
+        return self.predict_batch([prompt])[0]
+
+    def predict_batch(self, prompts: list[str]) -> list[ClassificationResult]:
+        """Classify a batch of prompts with true batched binary forward."""
+        if not prompts:
+            return []
+
+        # Heuristics / risk path: fall back per-item for correctness
+        if self.config.use_heuristics or (
+            self.config.enable_risk_classifier and self.risk_model is not None
+        ):
+            return [self._predict_one(p) for p in prompts]
+
+        start = time.perf_counter()
+        cleaned: list[str] = []
+        langs: list[str | None] = []
+        for prompt in prompts:
+            pre = self.preprocessor.process(prompt)
+            cleaned.append(pre.cleaned)
+            langs.append(pre.language.language)
+
+        probs_batch = self._infer_batch_model(
+            cleaned, self.binary_model, self.binary_tokenizer
+        )
+        elapsed_each = ((time.perf_counter() - start) * 1000) / len(prompts)
+        results: list[ClassificationResult] = []
+        for binary_probs, lang in zip(probs_batch, langs):
+            unsafe_prob = binary_probs[1] if len(binary_probs) > 1 else 1.0 - binary_probs[0]
+            is_safe = unsafe_prob < self.config.binary_threshold
+            results.append(
+                ClassificationResult(
+                    safe=is_safe,
+                    confidence=max(binary_probs) if is_safe else unsafe_prob,
+                    latency_ms=elapsed_each,
+                    binary_probs=binary_probs,
+                    language=lang,
+                )
+            )
+        return results
+
+    def _predict_one(self, prompt: str) -> ClassificationResult:
+        """Single-prompt path (heuristics / risk enabled)."""
         start = time.perf_counter()
 
         preprocessed = self.preprocessor.process(prompt)
@@ -229,7 +295,3 @@ class InferencePipeline:
 
         result.latency_ms = (time.perf_counter() - start) * 1000
         return result
-
-    def predict_batch(self, prompts: list[str]) -> list[ClassificationResult]:
-        """Classify a batch of prompts."""
-        return [self.predict(p) for p in prompts]

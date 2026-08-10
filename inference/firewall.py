@@ -45,12 +45,13 @@ class PromptFirewall:
         cfg = load_config(config_path)
         return cls(
             binary_checkpoint=cfg.inference.binary_checkpoint,
-            risk_checkpoint=cfg.inference.get("risk_checkpoint"),
+            risk_checkpoint=cfg.inference.get("risk_checkpoint") or None,
             max_length=cfg.pipeline.max_length,
             binary_threshold=cfg.pipeline.binary_threshold,
             device=cfg.inference.device,
             use_fp16=cfg.inference.use_fp16,
-            enable_risk_classifier=cfg.pipeline.enable_risk_classifier,
+            enable_risk_classifier=bool(cfg.pipeline.enable_risk_classifier),
+            use_heuristics=bool(getattr(cfg.pipeline, "use_heuristics", False)),
         )
 
     def save_result(self, prompt: str, output_path: str) -> dict[str, Any]:

@@ -75,8 +75,8 @@ Phân loại nhị phân (Safe / Unsafe)
 | Hạn đăng ký | 20/07/2026 |
 | **Hạn nộp Vòng Sơ loại** | **27/07/2026** |
 | Công bố kết quả Vòng Sơ loại | 03/08/2026 |
-| Hạn nộp Vòng Bảng | 09/08/2026 |
-| Vòng Chung kết | 15/08/2026 |
+| Hạn nộp Vòng Bảng | **12/08/2026 trước 17:00** |
+| Vòng Chung kết | 17/08/2026 (chuẩn bị slide + demo) |
 
 **Nộp bài:** gửi email `fit@hoasen.edu.vn` gồm mã nguồn + báo cáo F1-Score và Inference Latency.
 

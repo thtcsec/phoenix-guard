@@ -1,84 +1,150 @@
 #!/usr/bin/env python3
-"""Đóng gói source nộp Vòng Bảng (sạch: không .venv / pycache / data lớn / weights)."""
+"""Đóng gói source nộp Vòng Bảng — allowlist sạch, fail nếu lộ claim/script cấm."""
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
+import re
+import subprocess
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-INCLUDE_DIRS = [
-    "benchmark",
-    "configs",
-    "data",
-    "docs",
-    "evaluation",
-    "inference",
-    "models",
-    "notebooks",
-    "preprocessing",
-    "scripts",
-    "tests",
-    "training",
-    "utils",
-]
-INCLUDE_FILES = [
+# Chỉ những path này được vào ZIP nộp
+ALLOWLIST = [
     "README.md",
     "requirements.txt",
     "pyproject.toml",
-    "setup.py",
     ".gitignore",
-    "IDEA.md",
+    "docs/EMAIL_VONG_BANG.txt",
+    "docs/bao_cao_vong_bang.md",
+    "docs/HUONG_DAN_VONG_BANG.md",
+    "docs/IDEA_Tu.md",
+    "docs/VONG_BANG_TRAIN.md",
+    "notebooks/PhoenixGuard_VongBang_Colab.ipynb",
+    "configs/config.yaml",
+    "configs/model/minilm.yaml",
+    "configs/dataset/hsu_test.yaml",
+    "configs/dataset/combined_btc_vong_bang_v4.yaml",
+    "configs/training/minilm_vong_bang_v4.yaml",
+    "data/__init__.py",
+    "data/base.py",
+    "data/local_loaders.py",
+    "data/collator.py",
+    "evaluation/__init__.py",
+    "evaluation/evaluator.py",
+    "evaluation/metrics.py",
+    "inference/__init__.py",
+    "inference/pipeline.py",
+    "inference/firewall.py",
+    "inference/predict.py",
+    "models/__init__.py",
+    "models/classifier.py",
+    "models/factory.py",
+    "preprocessing/__init__.py",
+    "preprocessing/cleaner.py",
+    "preprocessing/language.py",
+    "preprocessing/pipeline.py",
+    "benchmark/__init__.py",
+    "benchmark/competition.py",
+    "scripts/evaluate.py",
+    "scripts/forensic_eval.py",
+    "scripts/package_submission.py",
+    "utils/__init__.py",
+    "utils/device.py",
+    "utils/io.py",
+    "utils/logging.py",
+    "utils/types.py",
+    "utils/config.py",
+    "utils/seed.py",
 ]
 
-SKIP_DIR_NAMES = {
-    ".venv",
-    "__pycache__",
-    ".git",
-    ".pytest_cache",
-    ".ruff_cache",
-    "checkpoints",
-    "outputs",
-    "wandb",
-    "egg-info",
-    ".ipynb_checkpoints",
-}
-SKIP_PATH_PREFIXES = (
-    "data/raw",
-    "data/processed",
-    "data/processed_wildchat_safe",
-    "data/processed_with_wc",
+# Path / token tuyệt đối không được xuất hiện trong ZIP
+FORBIDDEN_PATH_SUBSTR = [
+    "IDEA.md",
+    "EMAIL_NOI_DUNG",
+    "bao_cao_vong_so_loai",
+    "ABLATION_CONTEXT",
+    "kaggle_hybrid",
+    "relabel_hsu",
+    "competition_hybrid",
+    "make_train_v2",
+]
+
+FORBIDDEN_CONTENT = re.compile(
+    r"F1 Macro:\s*0\.9830|F1 Macro:\s*0\.9937|"
+    r"Nộp Vòng Sơ loại",
+    re.IGNORECASE,
 )
-SKIP_SUFFIXES = {".csv", ".pt", ".bin", ".safetensors", ".onnx", ".pyc", ".pyo"}
-SKIP_NAMES = {
-    "Firewall404_PhoenixGuard_source(Thang).zip",
-    "prompts.csv",
+
+# Files that must not contain wrong *current* submit claims
+CONTENT_SCAN = {
+    "docs/EMAIL_VONG_BANG.txt",
+    "docs/bao_cao_vong_bang.md",
+    "docs/HUONG_DAN_VONG_BANG.md",
+    "docs/IDEA_Tu.md",
+    "notebooks/PhoenixGuard_VongBang_Colab.ipynb",
 }
 
+CKPT_SHA_FILE = ROOT / "checkpoints" / "binary" / "best" / "model.safetensors"
 
-def should_skip(path: Path) -> bool:
-    rel = path.relative_to(ROOT).as_posix()
-    parts = set(path.parts)
-    if parts & SKIP_DIR_NAMES:
-        return True
-    if any(rel == p or rel.startswith(p + "/") for p in SKIP_PATH_PREFIXES):
-        return True
-    if path.suffix.lower() in SKIP_SUFFIXES:
-        return True
-    if path.name.endswith(".jsonl"):
-        return True
-    if path.name in SKIP_NAMES or "egg-info" in rel:
-        return True
-    # ZIP cũ / submission rác ở root
-    if path.suffix.lower() == ".zip" and path.parent == ROOT:
-        return True
-    return False
+
+def git_head() -> str:
+    try:
+        return (
+            subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=ROOT, stderr=subprocess.DEVNULL
+            )
+            .decode()
+            .strip()
+        )
+    except Exception:
+        return "unknown"
+
+
+def sha256_file(path: Path) -> str | None:
+    if not path.exists():
+        return None
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest().upper()
+
+
+def collect_files() -> list[Path]:
+    files: list[Path] = []
+    for rel in ALLOWLIST:
+        p = ROOT / rel
+        if not p.is_file():
+            raise FileNotFoundError(f"Allowlist missing required file: {rel}")
+        files.append(p)
+    return files
+
+
+def validate_no_forbidden(files: list[Path]) -> None:
+    errors: list[str] = []
+    for p in files:
+        rel = p.relative_to(ROOT).as_posix()
+        for bad in FORBIDDEN_PATH_SUBSTR:
+            if bad in rel:
+                errors.append(f"forbidden path: {rel} (matched {bad})")
+        if rel in CONTENT_SCAN:
+            text = p.read_text(encoding="utf-8", errors="replace")
+            if rel == "docs/IDEA_Tu.md" and ("ghi **0.6856" in text or "F1 Macro: 0.6856" in text):
+                errors.append(f"{rel}: still presents 0.6856 as current submit metric")
+            m = FORBIDDEN_CONTENT.search(text)
+            if m:
+                errors.append(f"{rel}: forbidden token {m.group(0)!r}")
+    if errors:
+        raise SystemExit("Package blocked:\n- " + "\n- ".join(errors))
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Package Vòng Bảng source zip")
+    parser = argparse.ArgumentParser(description="Package clean Vòng Bảng submission zip")
     parser.add_argument(
         "--output",
         default="outputs/submission/Firewall404_PhoenixGuard_source.zip",
@@ -87,37 +153,45 @@ def main() -> None:
     out = ROOT / args.output
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    count = 0
-    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for name in INCLUDE_FILES:
-            p = ROOT / name
-            if p.exists() and p.is_file() and not should_skip(p):
-                zf.write(p, name)
-                count += 1
-        for d in INCLUDE_DIRS:
-            base = ROOT / d
-            if not base.exists():
-                continue
-            for p in base.rglob("*"):
-                if p.is_file() and not should_skip(p):
-                    zf.write(p, p.relative_to(ROOT).as_posix())
-                    count += 1
+    files = collect_files()
+    validate_no_forbidden(files)
 
-    # Always drop a copy of the Vòng Bảng email next to the zip
+    ckpt_sha = sha256_file(CKPT_SHA_FILE)
+    manifest = {
+        "team": "Firewall404",
+        "product": "Phoenix Guard",
+        "round": "Vong Bang",
+        "git_head": git_head(),
+        "threshold": 0.90,
+        "heuristics": False,
+        "max_length": 256,
+        "checkpoint_path": "checkpoints/binary/best",
+        "checkpoint_sha256": ckpt_sha,
+        "public_f1_macro": 0.9811,
+        "forensic": "9/9",
+        "deadline": "2026-08-12 17:00",
+        "files": [p.relative_to(ROOT).as_posix() for p in files],
+        "notes": [
+            "Weights NOT in zip — host on Drive/HF and set Colab CKPT_URL",
+            "Fill Colab latency into EMAIL_VONG_BANG + bao_cao before send",
+        ],
+    }
+
+    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for p in files:
+            zf.write(p, p.relative_to(ROOT).as_posix())
+        zf.writestr("MANIFEST.json", json.dumps(manifest, indent=2, ensure_ascii=False))
+
     email_src = ROOT / "docs" / "EMAIL_VONG_BANG.txt"
     email_dst = out.parent / "EMAIL_VONG_BANG.txt"
-    if email_src.exists():
-        email_dst.write_text(email_src.read_text(encoding="utf-8"), encoding="utf-8")
+    email_dst.write_text(email_src.read_text(encoding="utf-8"), encoding="utf-8")
+    (out.parent / "MANIFEST.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
 
-    print(f"Wrote {out} ({out.stat().st_size / 1e6:.2f} MB, {count} files)")
-    print("Checklist trong zip:")
-    print("  - docs/EMAIL_VONG_BANG.txt")
-    print("  - docs/bao_cao_vong_bang.md")
-    print("  - docs/HUONG_DAN_VONG_BANG.md")
-    print("  - docs/IDEA_Tu.md")
-    print("  - notebooks/PhoenixGuard_VongBang_Colab.ipynb")
-    print("Nhớ: upload checkpoint riêng (Drive/HF) — không nằm trong zip.")
-    print("Nhớ: điền latency Colab vào EMAIL + bao_cao trước khi gửi fit@hoasen.edu.vn")
+    print(f"Wrote {out} ({out.stat().st_size / 1e6:.2f} MB, {len(files)} files + MANIFEST)")
+    print(f"checkpoint_sha256={ckpt_sha}")
+    print("Next: set Colab CKPT_URL, measure 3x10k latency, fill EMAIL/bao_cao, email fit@hoasen.edu.vn")
 
 
 if __name__ == "__main__":
