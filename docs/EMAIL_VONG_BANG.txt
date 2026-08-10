@@ -21,14 +21,17 @@ Cấu hình nộp chính thức (duy nhất):
 - Inference chấm tốc độ: PyTorch CUDA FP16 (xem số đo trong notebook Colab)
 - Risk-category: tắt khi chấm F1/latency
 - Hạn: trước 17:00, 12/08/2026
-- Checkpoint tải riêng (Drive/HF): [ĐIỀN CKPT_URL]
+- Checkpoint tải riêng (Drive): https://drive.google.com/file/d/1L28FywenJGDnkuF80bom8jUUZZXpYNwP/view?usp=sharing
 
 Kết quả đo trên CSV HSU công khai @ τ=0.90 (heuristics OFF):
-- F1 Macro: 0.9811
+- F1 Macro (full ~64.7k, local RTX 4050): 0.9811
 - Accuracy: 0.9961
 - Confusion TN/FP/FN/TP: 61050 / 236 / 18 / 3433
 - Forensic adversarial: 9/9 PASS
-- Latency 10.000 prompt: [ĐIỀN SAU KHI CHẠY COLAB — total_seconds / ms_per_prompt]
+- Latency 10.000 prompt (Google Colab Tesla T4, FP16, batch 32):
+  24.3806 s tổng · 2.4381 ms/prompt · ~410 ips
+  (warmup không tính; tokenize+forward có tính; model-load không tính)
+- Smoke Colab: 7/7 PASS; F1 macro trên 10k subset Colab ≈ 0.9802
 
 Lý do chọn giải pháp: docs/IDEA_Tu.md
 Chi tiết train: docs/VONG_BANG_TRAIN.md (v4 long-template continue)

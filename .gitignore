@@ -80,3 +80,7 @@ models/onnx/
 Firewall404_PhoenixGuard_source(Thang).zip
 /*.zip
 
+
+# Local Colab download artifacts
+.colab_result/
+
