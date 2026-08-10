@@ -56,6 +56,7 @@ python scripts/ablation_context_vs_heuristic.py --threshold 0.90
 - Pure MiniLM, τ=0.90, heuristics **OFF**
 - HSU public Macro F1 ≈ **0.9811** · forensic **9/9**
 - CM: TN/FP/FN/TP = 61050 / 236 / 18 / 3433
+- Latency median: **Colab T4 2.1338 ms** (nộp chính) · RTX 4050 **1.8213 ms** (đối chiếu) — `docs/evidence/`
 - **IDEA_Thang (Colab + nộp):** `docs/IDEA_Thang.md`
 
 ## Không dùng

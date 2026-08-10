@@ -2,40 +2,56 @@ Tiêu đề: [Firewall404] Nộp Vòng Bảng — Phoenix Guard (AI Prompt Firew
 
 Kính gửi Ban Tổ chức HSU AI-Driven Challenge 2026,
 
-Đội Firewall404 xin gửi hồ sơ Vòng Bảng:
+Đội Firewall404 (HUFLIT × HCMUS) xin gửi hồ sơ hoàn chỉnh cho Vòng Bảng.
 
-1) Báo cáo: docs/bao_cao_vong_bang.md
-2) Source ZIP: Firewall404_PhoenixGuard_source.zip
-3) Notebook Colab: notebooks/PhoenixGuard_VongBang_Colab.ipynb
-4) Hướng dẫn: docs/HUONG_DAN_VONG_BANG.md
-5) Repository: https://github.com/thtcsec/phoenix-guard
-6) Checkpoint (Drive, Anyone with link):
-   https://drive.google.com/file/d/1L28FywenJGDnkuF80bom8jUUZZXpYNwP/view?usp=sharing
-   SHA-256: 0791527F8970DEF05BC9248ACD918DAD644ECFFD3681445BE5FAFA9AC02821D6
+==================== ĐÍNH KÈM ====================
+1) Firewall404_PhoenixGuard_source.zip   (source allowlist + MANIFEST.json)
+2) docs/bao_cao_vong_bang.md             (báo cáo kỹ thuật)
+3) notebooks/PhoenixGuard_VongBang_Colab.ipynb
+4) docs/HUONG_DAN_VONG_BANG.md
+5) docs/EMAIL_VONG_BANG.txt              (bản nội dung email này)
 
-Cấu hình nộp (duy nhất):
+Repository: https://github.com/thtcsec/phoenix-guard
+
+==================== CHECKPOINT ====================
+Google Drive (Anyone with the link):
+https://drive.google.com/file/d/1L28FywenJGDnkuF80bom8jUUZZXpYNwP/view?usp=sharing
+
+SHA-256 (model.safetensors):
+0791527F8970DEF05BC9248ACD918DAD644ECFFD3681445BE5FAFA9AC02821D6
+
+==================== CẤU HÌNH NỘP (DUY NHẤT) ====================
 - Model: Pure MiniLM binary Safe/Unsafe — checkpoints/binary/best (v4)
-- Threshold τ = 0.90 · Heuristics OFF · Normalize giữ system+user
-- Inference: PyTorch CUDA FP16, batch 32, max_length 256
+- Train: RTX 4050 Laptop · configs/training/minilm_vong_bang_v4.yaml
+- Threshold τ = 0.90 · Heuristics OFF · Normalize giữ system + user
+- Inference đo tốc độ: PyTorch CUDA FP16, batch 32, max_length 256
 - Risk-category: tắt
 
-Kết quả chất lượng (CSV HSU công khai ~64.7k, τ=0.90, heuristics OFF):
+==================== CHẤT LƯỢNG (CSV HSU ~64.7k) ====================
 - F1 Macro: 0.9811
 - Accuracy: 0.9961
 - Confusion TN/FP/FN/TP: 61050 / 236 / 18 / 3433
 - Forensic adversarial: 9/9 PASS
+  (reproduce: python scripts/forensic_eval.py --checkpoint checkpoints/binary/best --threshold 0.90)
 
-Latency 10.000 prompt (Google Colab Tesla T4 — môi trường đo chính, 3 runs):
-- Runs: 21.4848 / 20.3540 / 21.3377 s
-- Median: 21.3377 s tổng · 2.1338 ms/prompt · 468.65 ips
+==================== LATENCY 10.000 PROMPT ====================
+Số nộp chính — Google Colab Tesla T4 (3 runs, chọn median):
+- Runs (s): 21.4848 / 20.3540 / 21.3377
+- Median: 21.3377 s tổng · 2.1338 ms/prompt · 468.65 prompts/s
 - Protocol: warmup excluded; tokenize+forward included; model-load excluded
+- Evidence: docs/evidence/latency_colab_t4_3x.json
 
-Đối chiếu thêm 3 lần trên RTX 4050 local (median): 18.213 s · 1.8213 ms/prompt
-(không thay số Colab làm số nộp chính).
+Đối chiếu — RTX 4050 local (3 runs, median; không thay số Colab):
+- Median: 18.213 s · 1.8213 ms/prompt · 549.06 prompts/s
+- Evidence: docs/evidence/latency_rtx4050_3x.json
 
-Thành viên:
+==================== THÀNH VIÊN ====================
 - Trịnh Hoàng Tú (HUFLIT)
 - Nguyễn Tấn Thắng (HCMUS)
 
 Trân trọng,
 Firewall404
+
+---
+Gửi tới: fit@hoasen.edu.vn
+Hạn: trước 17:00, 12/08/2026

@@ -19,12 +19,20 @@ ALLOWLIST = [
     "requirements.txt",
     "pyproject.toml",
     ".gitignore",
+    "slides.tex",
     "docs/EMAIL_VONG_BANG.txt",
     "docs/bao_cao_vong_bang.md",
     "docs/HUONG_DAN_VONG_BANG.md",
     "docs/IDEA_Tu.md",
     "docs/VONG_BANG_TRAIN.md",
     "docs/IDEA_Thang.md",
+    "docs/evidence/README.md",
+    "docs/evidence/latency_colab_t4_3x.json",
+    "docs/evidence/latency_colab_t4_median.json",
+    "docs/evidence/latency_rtx4050_3x.json",
+    "docs/evidence/quality_colab_10k.json",
+    "docs/evidence/run_summary_colab.json",
+    "docs/evidence/smoke_colab_7of7.json",
     "notebooks/PhoenixGuard_VongBang_Colab.ipynb",
     "configs/config.yaml",
     "configs/model/minilm.yaml",
@@ -170,11 +178,14 @@ def main() -> None:
         "checkpoint_sha256": ckpt_sha,
         "public_f1_macro": 0.9811,
         "forensic": "9/9",
+        "latency_colab_t4_median_ms": 2.1338,
+        "latency_rtx4050_median_ms": 1.8213,
         "deadline": "2026-08-12 17:00",
         "files": [p.relative_to(ROOT).as_posix() for p in files],
         "notes": [
-            "Weights NOT in zip — the locked Drive URL is in the Colab notebook",
-            "Before Send: run Colab 3x10k and record all runs plus median in EMAIL/bao_cao",
+            "Weights NOT in zip — locked Drive URL is in EMAIL + Colab notebook",
+            "Official latency for scoring: Colab Tesla T4 median (docs/evidence/latency_colab_t4_3x.json)",
+            "RTX 4050 median is local train/cross-check only (docs/evidence/latency_rtx4050_3x.json)",
         ],
     }
 
@@ -192,7 +203,8 @@ def main() -> None:
 
     print(f"Wrote {out} ({out.stat().st_size / 1e6:.2f} MB, {len(files)} files + MANIFEST)")
     print(f"checkpoint_sha256={ckpt_sha}")
-    print("Next: verify Drive access, measure Colab 3x10k, fill EMAIL/bao_cao, email fit@hoasen.edu.vn")
+    print(f"email draft copied → {email_dst}")
+    print("Ready: attach ZIP + bao_cao + notebook; send EMAIL_VONG_BANG.txt to fit@hoasen.edu.vn before 17:00 12/08/2026")
 
 
 if __name__ == "__main__":
